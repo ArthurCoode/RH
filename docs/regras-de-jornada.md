@@ -17,12 +17,11 @@ Este documento é a fonte de verdade das regras usadas pelo produto. O código l
 | Divisor mensal | jornada semanal × 5 | Prática da folha | 42h → 210; 40h → 200 |
 | Semanas por mês | 52/12 | Convenção do cálculo | |
 | Encargos (padrão do diagnóstico) | 30% | Estimativa (Simples Nacional, comércio) | O usuário pode alterar |
-| Descanso entre jornadas | mín. 11h (660 min) | CLT, art. 66 | Usado pelo gerador de escalas (Fase 3) |
+| Descanso entre jornadas | mín. 11h (660 min) | CLT, art. 66 | Usado pelo gerador (Fase 3) e pela conferência da edição (Fase 4), inclusive do domingo da semana anterior para a segunda |
 | Intervalo intrajornada | acima de 6h: 1h; acima de 4h até 6h: 15 min | CLT, art. 71 | Fica dentro do turno e não conta como trabalho |
 
 ## Ainda não modelado
 
-- Descanso entre semanas (domingo → segunda de semanas diferentes): o gerador ainda olha uma semana por vez.
 - Adicional noturno e hora reduzida: CLT, art. 73.
 - Rodízio de domingos no comércio: Lei 10.101/2000 e convenções.
 - Regimes compensatórios por convenção ou acordo coletivo.

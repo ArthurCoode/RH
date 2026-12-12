@@ -25,6 +25,7 @@ docs/     plano, decisões e regras
 | 1 — Diagnóstico 5x2 público | feita, falta domínio e deploy |
 | 2 — Cadastros (equipe, planilha, disponibilidade, cobertura, regras) | feita |
 | 3 — Motor de escalas ([`docs/fase-3.md`](docs/fase-3.md)) | feita |
-| 4 em diante | a fazer |
+| 4 — Editor, conformidade e publicação ([`docs/fase-4.md`](docs/fase-4.md)) | feita |
+| 5 em diante | a fazer |
 
 > Ferramenta de planejamento. Não é orientação jurídica, trabalhista ou contábil.
