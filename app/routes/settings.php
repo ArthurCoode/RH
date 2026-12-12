@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Settings\Profile;
+use App\Livewire\Settings\Rules;
 use App\Livewire\Settings\Security;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'password.confirm',
         ])
         ->name('security.edit');
+});
+
+Route::middleware(['auth', 'verified', 'company'])->group(function () {
+    Route::livewire('configuracoes/regras', Rules::class)->name('rules.show');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

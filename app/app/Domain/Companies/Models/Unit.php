@@ -4,12 +4,15 @@ namespace App\Domain\Companies\Models;
 
 use App\Domain\Companies\Policies\UnitPolicy;
 use App\Domain\Companies\Tenancy\BelongsToCompany;
+use App\Domain\Coverage\Models\CoverageNeed;
+use App\Domain\Employees\Models\Employee;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -43,5 +46,21 @@ class Unit extends Model
         return [
             'opening_hours' => 'array',
         ];
+    }
+
+    /**
+     * @return HasMany<Employee, $this>
+     */
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
+    }
+
+    /**
+     * @return HasMany<CoverageNeed, $this>
+     */
+    public function coverageNeeds(): HasMany
+    {
+        return $this->hasMany(CoverageNeed::class);
     }
 }

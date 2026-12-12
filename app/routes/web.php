@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\EmployeeTemplateController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\SeoFilesController;
+use App\Livewire\Employees;
 use App\Livewire\Units;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,12 @@ Route::middleware(['auth', 'verified', 'company'])->group(function () {
 
     Route::livewire('unidades', Units\Index::class)->name('units.index');
     Route::livewire('unidades/{unit}', Units\Edit::class)->name('units.edit');
+    Route::livewire('unidades/{unit}/horario', Units\Coverage::class)->name('units.coverage');
+
+    Route::livewire('equipe', Employees\Index::class)->name('employees.index');
+    Route::livewire('equipe/importar', Employees\Import::class)->name('employees.import');
+    Route::get('equipe/modelo.csv', EmployeeTemplateController::class)->name('employees.template');
+    Route::livewire('equipe/{employee}/disponibilidade', Employees\Availability::class)->name('employees.availability');
 });
 
 require __DIR__.'/settings.php';

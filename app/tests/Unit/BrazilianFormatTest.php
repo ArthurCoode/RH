@@ -27,3 +27,32 @@ it('formats money and durations', function () {
 it('parses times', function (string $typed, ?int $minutes) {
     expect(BrazilianFormat::parseTimeToMinutes($typed))->toBe($minutes);
 })->with([['08:30', 510], ['00:00', 0], ['23:59', 1439], ['24:00', 1440], ['24:30', null], ['8:30', null], ['', null]]);
+
+it('parses weekly hours typed in several ways', function (string $typed, ?int $minutes) {
+    expect(BrazilianFormat::parseHoursToMinutes($typed))->toBe($minutes);
+})->with([
+    ['42', 2520],
+    ['42h', 2520],
+    ['42 horas', 2520],
+    ['36:30', 2190],
+    ['36,5', 2190],
+    ['36.5', 2190],
+    ['', null],
+    ['quarenta', null],
+    ['36:75', null],
+]);
+
+it('parses Brazilian and ISO dates, rejecting impossible ones', function (string $typed, ?string $iso) {
+    expect(BrazilianFormat::parseDate($typed))->toBe($iso);
+})->with([
+    ['11/03/2024', '2024-03-11'],
+    ['1/3/2024', '2024-03-01'],
+    ['2024-03-11', '2024-03-11'],
+    ['31/02/2024', null],
+    ['ontem', null],
+]);
+
+it('formats minutes as clock time', function () {
+    expect(BrazilianFormat::minutesToTime(510))->toBe('08:30')
+        ->and(BrazilianFormat::minutesToTime(1440))->toBe('24:00');
+});

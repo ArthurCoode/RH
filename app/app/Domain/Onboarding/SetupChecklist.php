@@ -3,6 +3,8 @@
 namespace App\Domain\Onboarding;
 
 use App\Domain\Companies\Models\Unit;
+use App\Domain\Coverage\Models\CoverageNeed;
+use App\Domain\Employees\Models\Employee;
 
 /**
  * Passos para a empresa chegar à primeira escala. Cada fase liga o seu passo
@@ -17,7 +19,10 @@ final class SetupChecklist
      */
     public function steps(): array
     {
-        $hasUnit = Unit::query()->exists();
+        $units = Unit::query()->orderBy('name')->get(['id', 'name']);
+        $unitsWithCoverage = CoverageNeed::query()->distinct()->pluck('unit_id')->all();
+        $pendingUnit = $units->first(fn (Unit $unit) => ! in_array($unit->id, $unitsWithCoverage, true));
+        $activeEmployees = Employee::query()->active()->count();
 
         return [
             new SetupStep(
@@ -29,22 +34,30 @@ final class SetupChecklist
             new SetupStep(
                 title: 'Confira suas unidades',
                 description: 'Cada loja ou filial tem sua própria escala. Já criamos a primeira para você.',
-                done: $hasUnit,
+                done: $units->isNotEmpty(),
                 available: true,
                 href: route('units.index'),
                 action: 'Ver unidades',
             ),
             new SetupStep(
                 title: 'Informe o horário e a cobertura',
-                description: 'Quando a loja abre e quantas pessoas cada horário precisa.',
-                done: false,
-                available: false,
+                description: $units->count() > 1 && $pendingUnit !== null
+                    ? "Falta a unidade {$pendingUnit->name}: quando abre e quantas pessoas cada horário precisa."
+                    : 'Quando a loja abre e quantas pessoas cada horário precisa.',
+                done: $units->isNotEmpty() && $pendingUnit === null,
+                available: $units->isNotEmpty(),
+                href: ($pendingUnit ?? $units->first()) === null ? null : route('units.coverage', $pendingUnit ?? $units->first()),
+                action: 'Informar horário',
             ),
             new SetupStep(
                 title: 'Cadastre sua equipe',
-                description: 'Digite ou cole a lista direto da planilha.',
-                done: false,
-                available: false,
+                description: $activeEmployees > 0
+                    ? "{$activeEmployees} ".($activeEmployees === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas').'. Marque a disponibilidade de quem tem restrição de horário.'
+                    : 'Digite ou cole a lista direto da planilha.',
+                done: $activeEmployees > 0,
+                available: true,
+                href: $activeEmployees > 0 ? route('employees.index') : route('employees.import'),
+                action: $activeEmployees > 0 ? 'Ver equipe' : 'Cadastrar equipe',
             ),
             new SetupStep(
                 title: 'Gere a primeira escala',
@@ -53,5 +66,21 @@ final class SetupChecklist
                 available: false,
             ),
         ];
+    }
+
+    /**
+     * Tudo o que depende da empresa está feito; falta só o que ainda não existe.
+     *
+     * @param  list<SetupStep>  $steps
+     */
+    public static function isReady(array $steps): bool
+    {
+        foreach ($steps as $step) {
+            if ($step->available && ! $step->done) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

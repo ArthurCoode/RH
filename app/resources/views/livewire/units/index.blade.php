@@ -8,9 +8,14 @@
         @forelse ($this->units as $unit)
             <li wire:key="unit-{{ $unit->id }}" class="flex items-center justify-between px-4 py-3">
                 <span class="font-medium">{{ $unit->name }}</span>
-                <flux:button size="sm" variant="ghost" :href="route('units.edit', $unit)" wire:navigate>
-                    {{ __('Edit') }}
-                </flux:button>
+                <div class="flex items-center gap-1">
+                    <flux:button size="sm" variant="ghost" icon="clock" :href="route('units.coverage', $unit)" wire:navigate>
+                        Horário e cobertura
+                    </flux:button>
+                    <flux:button size="sm" variant="ghost" :href="route('units.edit', $unit)" wire:navigate>
+                        {{ __('Edit') }}
+                    </flux:button>
+                </div>
             </li>
         @empty
             <li class="px-4 py-6 text-center text-sm text-zinc-500">{{ __('No units yet.') }}</li>

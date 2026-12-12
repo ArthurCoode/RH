@@ -6,8 +6,9 @@
 |--------------------------------------------------------------------------
 |
 | Fonte de verdade documental: docs/regras-de-jornada.md.
-| Na Fase 2 estes valores migram para a tabela versionada `rule_sets`;
-| até lá, ficam aqui para que nenhum número da lei fique escrito no código.
+| Desde a Fase 2, estes valores são a ORIGEM do padrão do sistema na tabela
+| versionada `rule_sets`: depois de mudar algo aqui, rode
+| `php artisan regras:publicar-padrao` para criar uma nova versão.
 |
 | ⚠️ Nenhum valor abaixo foi revisado por advogado trabalhista ou contador.
 |
@@ -31,6 +32,9 @@ return [
             'daily_normal_max_minutes' => 480,
         ],
     ],
+
+    // Etapa em vigor, usada no cadastro (cobertura, contagem de pessoas).
+    'current_stage' => '42h',
 
     'work_days_per_week' => 5,
 

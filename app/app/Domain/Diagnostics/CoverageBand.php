@@ -27,6 +27,22 @@ final readonly class CoverageBand
         }
     }
 
+    /**
+     * @param  list<self>  $bands
+     *
+     * @throws InvalidDiagnosticInput
+     */
+    public static function assertNoOverlaps(array $bands): void
+    {
+        foreach ($bands as $i => $band) {
+            foreach (array_slice($bands, $i + 1) as $other) {
+                if ($band->overlaps($other)) {
+                    throw new InvalidDiagnosticInput("Há faixas sobrepostas na {$band->weekday->label()}.");
+                }
+            }
+        }
+    }
+
     public function durationMinutes(): int
     {
         return $this->endMinute - $this->startMinute;

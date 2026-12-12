@@ -1,8 +1,10 @@
 @php
     $steps = (new \App\Domain\Onboarding\SetupChecklist)->steps();
+    $ready = \App\Domain\Onboarding\SetupChecklist::isReady($steps);
     $doneCount = count(array_filter($steps, fn ($step) => $step->done));
     $next = collect($steps)->first(fn ($step) => ! $step->done && $step->available);
     $company = app(\App\Domain\Companies\Tenancy\CurrentCompany::class)->get();
+    $canManage = auth()->user()->can('create', \App\Domain\Employees\Models\Employee::class);
     $firstName = \Illuminate\Support\Str::before(auth()->user()->name, ' ');
 @endphp
 
@@ -23,6 +25,16 @@
                 'Publique. Cada funcionário vê a própria escala no celular.',
             ]"
         />
+
+        @if ($ready)
+            <div class="rh-rise flex gap-3 rounded-2xl border border-success/30 bg-success-soft p-5 text-ink" role="status">
+                <flux:icon.check-badge class="shrink-0 text-success" />
+                <div>
+                    <p class="font-semibold">Tudo pronto para a primeira escala.</p>
+                    <p class="mt-0.5 text-sm text-ink-muted">Horário, cobertura e equipe estão cadastrados. O gerador automático de escalas chega na próxima etapa do RH na Mão.</p>
+                </div>
+            </div>
+        @endif
 
         <section class="rounded-2xl border border-line bg-surface" aria-labelledby="primeiros-passos">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line p-5 sm:p-6">
@@ -59,7 +71,7 @@
                             <p class="mt-0.5 text-sm text-ink-muted">{{ $step->description }}</p>
                         </div>
 
-                        @if ($step->available && $step->href)
+                        @if ($step->available && $step->href && $canManage)
                             <a href="{{ $step->href }}" wire:navigate @class([
                                 'rh-press shrink-0 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700',
                                 'bg-forest-700 text-white hover:bg-forest-800' => $isNext,

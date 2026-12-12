@@ -14,6 +14,11 @@
                 <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
+                @can('viewAny', \App\Domain\Employees\Models\Employee::class)
+                    <flux:sidebar.item icon="user-group" :href="route('employees.index')" :current="request()->routeIs('employees.*')" wire:navigate>
+                        Equipe
+                    </flux:sidebar.item>
+                @endcan
                 <flux:sidebar.item icon="building-storefront" :href="route('units.index')" :current="request()->routeIs('units.*')" wire:navigate>
                     {{ __('Units') }}
                 </flux:sidebar.item>

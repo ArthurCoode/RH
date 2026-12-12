@@ -28,13 +28,7 @@ final readonly class DiagnosticInput
             throw new InvalidDiagnosticInput('Informe pelo menos uma faixa de cobertura.');
         }
 
-        foreach ($bands as $i => $band) {
-            foreach (array_slice($bands, $i + 1) as $other) {
-                if ($band->overlaps($other)) {
-                    throw new InvalidDiagnosticInput("Há faixas sobrepostas na {$band->weekday->label()}.");
-                }
-            }
-        }
+        CoverageBand::assertNoOverlaps($bands);
 
         if ($currentEmployees < 0 || $currentEmployees > self::MAX_EMPLOYEES) {
             throw new InvalidDiagnosticInput('O número de funcionários deve ficar entre 0 e '.self::MAX_EMPLOYEES.'.');

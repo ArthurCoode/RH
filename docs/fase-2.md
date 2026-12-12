@@ -57,5 +57,33 @@ padrão do sistema vindo de `config/jornada.php`; a empresa vê "Regras em uso" 
 Passos do painel marcados pelos cadastros, teste de ponta a ponta (conta → horário → cobertura → colar
 10 funcionários → pronto para gerar) e teste manual cronometrado.
 
+## Como ficou (implementado em 12/12/2026)
+
+| Tela | URL | Tutorial |
+|---|---|---|
+| Equipe (lista, busca, filtros, painel lateral) | `/equipe` | não |
+| Colar da planilha / CSV | `/equipe/importar` (modelo em `/equipe/modelo.csv`) | sim |
+| Disponibilidade da pessoa | `/equipe/{id}/disponibilidade` | sim |
+| Horário e cobertura da unidade | `/unidades/{id}/horario` | sim |
+| Regras em uso (só leitura) | `/configuracoes/regras` | não |
+
+Decisões tomadas durante a implementação:
+- **Tempo em minutos desde 00:00** em `availabilities` e `coverage_needs` (em vez de `time`), como no
+  diagnóstico (ADR 0004). Faixas que viram a madrugada continuam fora.
+- **Competência na cobertura:** "em todo horário aberto, pelo menos N pessoas com X". Grava uma linha com
+  `skill_id` por faixa, com `min_people` = menor valor entre N e o total da faixa. A contagem de pessoas
+  usa só as linhas sem competência.
+- **Disponibilidade:** períodos do mesmo dia não se sobrepõem (nem "não pode" com "prefere").
+- **Importação:** linhas com erro não entram; nome repetido (na empresa ou na planilha) é pulado por
+  padrão, com opção de importar mesmo assim; sem coluna de horas, usa a jornada semanal em vigor.
+- **Regras:** `config/jornada.php` é a origem; `php artisan regras:publicar-padrao` cria uma nova versão
+  em `rule_sets` só quando algo mudou. Versão publicada não é editada. Sem versão no banco, o sistema
+  usa o config direto.
+- **Editor de horário compartilhado:** o Diagnóstico 5x2 e a cobertura da unidade usam o mesmo trait
+  (`App\Livewire\Concerns\EditsWeeklyCoverage`) e a mesma marcação
+  (`livewire/partials/coverage-editor.blade.php`).
+- O critério de pronto tem teste automático (`tests/Feature/Onboarding/ReadyForFirstScheduleTest.php`);
+  falta o teste manual cronometrado.
+
 ## Fora da Fase 2
 Serviço Java/Timefold (Fase 3), log de auditoria (Fase 4), convite do funcionário para o app (Fase 5).

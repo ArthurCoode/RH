@@ -17,16 +17,7 @@ final class DiagnosticCalculator
     {
         $parameters ??= DiagnosticParameters::forStage($input->stage);
         $days = DayDemand::fromBands($input->bands);
-
-        $peopleByDay = array_map(
-            fn (DayDemand $day) => $day->peopleNeeded($parameters->dailyNormalMaxMinutes),
-            $days,
-        );
-
-        $requiredEmployees = max(
-            IntMath::ceilDiv(array_sum($peopleByDay), $parameters->workDaysPerWeek), // piso por dias
-            max(0, ...$peopleByDay),                                                     // piso de pico
-        );
+        $requiredEmployees = $this->requiredEmployees($input->bands, $parameters);
 
         $hiresNeeded = max(0, $requiredEmployees - $input->currentEmployees);
 
@@ -44,6 +35,25 @@ final class DiagnosticCalculator
                 ? Scenario::viable(ScenarioKind::ReduceHours, 0, 0)
                 : $this->reduceHoursScenario($days, $input->currentEmployees, $parameters),
             parameters: $parameters,
+        );
+    }
+
+    /**
+     * Piso de pessoas para cobrir as faixas sem hora extra. Também usado no
+     * cadastro da cobertura da unidade ("você precisa de pelo menos N pessoas").
+     *
+     * @param  list<CoverageBand>  $bands
+     */
+    public function requiredEmployees(array $bands, DiagnosticParameters $parameters): int
+    {
+        $peopleByDay = array_map(
+            fn (DayDemand $day) => $day->peopleNeeded($parameters->dailyNormalMaxMinutes),
+            DayDemand::fromBands($bands),
+        );
+
+        return max(
+            IntMath::ceilDiv(array_sum($peopleByDay), $parameters->workDaysPerWeek), // piso por dias
+            max(0, ...$peopleByDay),                                                     // piso de pico
         );
     }
 

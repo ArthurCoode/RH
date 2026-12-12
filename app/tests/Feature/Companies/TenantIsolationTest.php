@@ -2,6 +2,7 @@
 
 use App\Domain\Companies\Models\Company;
 use App\Domain\Companies\Models\Unit;
+use App\Domain\Employees\Models\Employee;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route as RouteDefinition;
@@ -27,6 +28,9 @@ function resourceFactories(): array
 {
     return [
         'unit' => fn (Company $company) => Unit::factory()->for($company)->create(['name' => 'MARCADOR-SECRETO-B']),
+        'employee' => fn (Company $company) => Employee::factory()
+            ->for(Unit::factory()->for($company)->create(['name' => 'MARCADOR-SECRETO-B']))
+            ->create(['name' => 'MARCADOR-SECRETO-B', 'role_title' => 'MARCADOR-SECRETO-B']),
     ];
 }
 
