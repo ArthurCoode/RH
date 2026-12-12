@@ -57,7 +57,23 @@ class Calculator extends Component
         ],
     ];
 
+    public const string MODE_SIMPLE = 'simple';
+
+    public const string MODE_DETAILED = 'detailed';
+
     public string $stage = '42h';
+
+    /** Modo rápido (padrão): um horário e um número de pessoas para todos os dias abertos. */
+    public string $mode = self::MODE_SIMPLE;
+
+    /** @var array<int|string, mixed> Dias abertos no modo rápido (ISO 1–7). */
+    public array $openDays = [1, 2, 3, 4, 5, 6];
+
+    public string $opensAt = '08:00';
+
+    public string $closesAt = '18:00';
+
+    public string $peopleAtOnce = '3';
 
     /**
      * Grade da semana, indexada pelo valor ISO do Weekday (1 = segunda).
@@ -95,6 +111,37 @@ class Calculator extends Component
                 ],
             ];
         }
+    }
+
+    /**
+     * Abre o modo detalhado já preenchido com o que foi informado no modo rápido.
+     */
+    public function useDetailedMode(): void
+    {
+        $openDays = $this->normalizedOpenDays();
+
+        foreach (Weekday::cases() as $weekday) {
+            $this->week[$weekday->value] = [
+                'open' => in_array($weekday->value, $openDays, true),
+                'bands' => [['start' => $this->opensAt, 'end' => $this->closesAt, 'people' => $this->peopleAtOnce]],
+            ];
+        }
+
+        $this->mode = self::MODE_DETAILED;
+    }
+
+    public function useSimpleMode(): void
+    {
+        $this->mode = self::MODE_SIMPLE;
+    }
+
+    public function toggleOpenDay(int $day): void
+    {
+        $days = $this->normalizedOpenDays();
+
+        $this->openDays = in_array($day, $days, true)
+            ? array_values(array_diff($days, [$day]))
+            : $this->normalizeDays([...$days, $day]);
     }
 
     public function addBand(int $day): void
@@ -199,6 +246,11 @@ class Calculator extends Component
     public function render(): View
     {
         $this->normalizeWeek();
+        $this->openDays = $this->normalizedOpenDays();
+
+        if (! $this->isDetailed()) {
+            $this->mode = self::MODE_SIMPLE;
+        }
 
         return view('livewire.diagnostic.calculator', [
             'weekdays' => Weekday::cases(),
@@ -262,7 +314,83 @@ class Calculator extends Component
         return is_scalar($value) ? (string) $value : '';
     }
 
-    private function buildInput(): DiagnosticInput
+    private function isDetailed(): bool
+    {
+        return $this->mode === self::MODE_DETAILED;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function normalizedOpenDays(): array
+    {
+        return $this->normalizeDays($this->openDays);
+    }
+
+    /**
+     * Mantém só dias ISO válidos, sem repetição e em ordem.
+     *
+     * @param  array<int|string, mixed>  $days
+     * @return list<int>
+     */
+    private function normalizeDays(array $days): array
+    {
+        $valid = [];
+
+        foreach ($days as $day) {
+            $day = is_scalar($day) ? filter_var($day, FILTER_VALIDATE_INT) : false;
+
+            if ($day !== false && Weekday::tryFrom($day) !== null) {
+                $valid[$day] = $day;
+            }
+        }
+
+        ksort($valid);
+
+        return array_values($valid);
+    }
+
+    /**
+     * Modo rápido: uma faixa igual em cada dia aberto.
+     *
+     * @return list<CoverageBand>
+     */
+    private function simpleBands(): array
+    {
+        $days = $this->normalizedOpenDays();
+
+        if ($days === []) {
+            throw new InvalidDiagnosticInput('Marque pelo menos um dia em que o negócio abre.');
+        }
+
+        $start = BrazilianFormat::parseTimeToMinutes($this->opensAt);
+        $end = BrazilianFormat::parseTimeToMinutes($this->closesAt);
+        $people = filter_var($this->peopleAtOnce, FILTER_VALIDATE_INT);
+
+        if ($start === null || $end === null) {
+            throw new InvalidDiagnosticInput('Confira o horário de abertura e de fechamento.');
+        }
+
+        if ($start >= $end) {
+            throw new InvalidDiagnosticInput('O horário de fechamento precisa ser depois da abertura.');
+        }
+
+        if ($people === false || $people < 1) {
+            throw new InvalidDiagnosticInput('Informe quantas pessoas precisam trabalhar ao mesmo tempo.');
+        }
+
+        return array_map(
+            fn (int $day) => new CoverageBand(Weekday::from($day), $start, $end, $people),
+            $days,
+        );
+    }
+
+    /**
+     * Modo detalhado: as faixas de cada dia aberto da grade.
+     *
+     * @return list<CoverageBand>
+     */
+    private function detailedBands(): array
     {
         $week = $this->normalizeWeek();
         $bands = [];
@@ -288,6 +416,13 @@ class Calculator extends Component
                 $bands[] = new CoverageBand($weekday, $start, $end, $people);
             }
         }
+
+        return $bands;
+    }
+
+    private function buildInput(): DiagnosticInput
+    {
+        $bands = $this->isDetailed() ? $this->detailedBands() : $this->simpleBands();
 
         $employees = filter_var($this->employees, FILTER_VALIDATE_INT);
         $charges = filter_var($this->chargesPercent, FILTER_VALIDATE_INT);
@@ -331,6 +466,7 @@ class Calculator extends Component
     {
         return [
             'stage' => $input->stage->value,
+            'mode' => $this->isDetailed() ? self::MODE_DETAILED : self::MODE_SIMPLE,
             'current_employees' => $input->currentEmployees,
             'average_salary_cents' => $input->averageSalaryCents,
             'charges_percent' => $input->chargesPercent,

@@ -2,12 +2,16 @@
     use App\Domain\Diagnostics\ScenarioKind;
     use App\Support\BrazilianFormat as Fmt;
 
+    use App\Livewire\Diagnostic\Calculator;
+
     $result = $this->diagnosis['result'];
     $error = $this->diagnosis['error'];
+    $detailed = $mode === Calculator::MODE_DETAILED;
 
     $inputBase = 'block w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink tabular-nums shadow-xs transition-colors placeholder:text-ink-muted/60 hover:border-forest-200 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25';
-    $sectionTitle = 'flex items-center gap-3 font-display text-xl font-bold text-ink';
+    $questionTitle = 'flex items-center gap-3 font-display text-lg font-bold text-ink';
     $stepBadge = 'grid size-7 shrink-0 place-items-center rounded-full bg-forest-700 font-sans text-sm font-semibold text-white';
+    $linkButton = 'rh-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-forest-700';
 @endphp
 
 <div>
@@ -21,36 +25,70 @@
             Quantos funcionários você precisa na escala 5x2?
         </h1>
         <p class="rh-rise mt-4 max-w-2xl text-lg text-ink-muted" style="animation-delay: 120ms">
-            Informe seu horário e sua equipe. Em dois minutos você vê quantas pessoas faltam e quanto custa cada saída:
-            contratar, pagar hora extra ou mudar o horário.
+            Responda 4 perguntas e veja na hora quantas pessoas faltam e quanto custa resolver.
         </p>
     </section>
 
     <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start">
         {{-- Formulário --}}
-        <form class="space-y-10 lg:col-span-7" wire:submit.prevent aria-label="Dados do diagnóstico">
-            {{-- 1. Etapa --}}
-            <fieldset class="space-y-4">
-                <legend class="{{ $sectionTitle }}"><span class="{{ $stepBadge }}">1</span> Etapa da lei</legend>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    @foreach ($stages as $stageOption)
-                        <label wire:key="stage-{{ $stageOption->value }}" class="rh-press flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-4 has-checked:border-forest-700 has-checked:bg-forest-50 has-checked:ring-1 has-checked:ring-forest-700 has-focus-visible:ring-2 has-focus-visible:ring-forest-600/40 border-line hover:border-forest-200">
-                            <input type="radio" class="mt-1 accent-forest-700" name="stage" value="{{ $stageOption->value }}" wire:model.live="stage" />
-                            <span>
-                                <span class="block font-semibold">{{ $stageOption->value }} por semana</span>
-                                <span class="block text-sm text-ink-muted">{{ $stageOption->label() }}</span>
-                            </span>
-                        </label>
+        <form class="space-y-8 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:col-span-7" wire:submit.prevent aria-label="Dados do diagnóstico">
+            @unless ($detailed)
+            {{-- Modo rápido: 3 perguntas sobre o funcionamento --}}
+            <fieldset wire:key="q-days" class="space-y-3">
+                <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">1</span> Em quais dias você abre?</legend>
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($weekdays as $weekday)
+                        @php $isOpenDay = in_array($weekday->value, $openDays, true); @endphp
+                        <button type="button" wire:key="chip-{{ $weekday->value }}" wire:click="toggleOpenDay({{ $weekday->value }})" aria-pressed="{{ $isOpenDay ? 'true' : 'false' }}" aria-label="{{ $weekday->label() }}"
+                            @class([
+                                'rh-press min-w-14 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700',
+                                'border-forest-700 bg-forest-700 text-white' => $isOpenDay,
+                                'border-line bg-surface text-ink-muted hover:border-forest-200' => ! $isOpenDay,
+                            ])>
+                            {{ mb_substr($weekday->label(), 0, 3) }}
+                        </button>
                     @endforeach
                 </div>
             </fieldset>
 
-            {{-- 2. Horário e cobertura --}}
-            <fieldset class="space-y-4">
-                <legend class="{{ $sectionTitle }}"><span class="{{ $stepBadge }}">2</span> Horário e pessoas por faixa</legend>
-                <p class="text-sm text-ink-muted">
-                    Para cada dia em que abre, diga quantas pessoas precisam estar trabalhando <em>ao mesmo tempo</em> em cada faixa de horário.
-                </p>
+            <fieldset wire:key="q-hours" class="space-y-3">
+                <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">2</span> Que horas abre e fecha?</legend>
+                <div class="grid max-w-sm grid-cols-2 gap-3">
+                    <label class="text-sm font-medium text-ink-muted">
+                        <span class="mb-1 block">Abre às</span>
+                        <input type="time" step="900" class="{{ $inputBase }}" wire:model.live.debounce.500ms="opensAt" />
+                    </label>
+                    <label class="text-sm font-medium text-ink-muted">
+                        <span class="mb-1 block">Fecha às</span>
+                        <input type="time" step="900" class="{{ $inputBase }}" wire:model.live.debounce.500ms="closesAt" />
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset wire:key="q-people" class="space-y-3">
+                <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">3</span> Quantas pessoas precisam estar trabalhando ao mesmo tempo?</legend>
+                <input type="number" min="1" max="100" inputmode="numeric" class="{{ $inputBase }} max-w-32" wire:model.live.debounce.400ms="peopleAtOnce" aria-describedby="pessoas-ajuda" aria-label="Pessoas trabalhando ao mesmo tempo" />
+                <p id="pessoas-ajuda" class="text-sm text-ink-muted">Pense no horário mais movimentado.</p>
+            </fieldset>
+
+            <p class="text-sm text-ink-muted">
+                O horário muda conforme o dia ou a hora?
+                <button type="button" wire:click="useDetailedMode" class="{{ $linkButton }}">
+                    Detalhar por dia e faixa <flux:icon.arrow-right variant="micro" />
+                </button>
+            </p>
+            @else
+            {{-- Modo detalhado: grade por dia e faixa --}}
+            <fieldset wire:key="q-grid" class="space-y-4">
+                <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">1</span> Horário e pessoas por faixa</legend>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-sm text-ink-muted">
+                        Para cada dia, quantas pessoas precisam estar trabalhando <em>ao mesmo tempo</em> em cada faixa.
+                    </p>
+                    <button type="button" wire:click="useSimpleMode" class="{{ $linkButton }}">
+                        <flux:icon.arrow-left variant="micro" /> Voltar ao modo rápido
+                    </button>
+                </div>
 
                 <ul class="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
                     @foreach ($weekdays as $weekday)
@@ -107,15 +145,25 @@
                     @endforeach
                 </ul>
             </fieldset>
+            @endunless
 
-            {{-- 3. Equipe --}}
-            <fieldset class="space-y-4">
-                <legend class="{{ $sectionTitle }}"><span class="{{ $stepBadge }}">3</span> Sua equipe hoje</legend>
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <label class="text-sm font-medium">
-                        <span class="mb-1.5 block">Funcionários</span>
-                        <input type="number" min="0" max="1000" inputmode="numeric" class="{{ $inputBase }}" wire:model.live.debounce.400ms="employees" />
-                    </label>
+            {{-- Equipe --}}
+            <fieldset wire:key="q-team" class="space-y-3">
+                <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">{{ $detailed ? 2 : 4 }}</span> Quantos funcionários você tem hoje?</legend>
+                <input type="number" min="0" max="1000" inputmode="numeric" class="{{ $inputBase }} max-w-32" wire:model.live.debounce.400ms="employees" aria-label="Funcionários hoje" />
+            </fieldset>
+
+            {{-- Custos: opcional, com valores padrão. wire:ignore.self mantém aberto/fechado entre atualizações. --}}
+            <details wire:ignore.self class="group rounded-xl border border-line bg-paper/60">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">
+                    <span>
+                        <span class="font-semibold text-ink">Ajustar salário e encargos</span>
+                        <span class="block text-ink-muted">Usando salário médio de R$ {{ $salary }} e {{ $chargesPercent }}% de encargos</span>
+                    </span>
+                    <flux:icon.chevron-down variant="micro" class="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <div class="space-y-3 border-t border-line px-4 py-4">
+                <div class="grid gap-4 sm:grid-cols-2">
                     <label class="text-sm font-medium">
                         <span class="mb-1.5 block">Salário médio</span>
                         <span class="relative block">
@@ -134,7 +182,8 @@
                 <p id="encargos-ajuda" class="text-sm text-ink-muted">
                     Encargos: cerca de 30% no Simples Nacional e 70% no Lucro Presumido ou Real. Seu contador sabe o número exato.
                 </p>
-            </fieldset>
+                </div>
+            </details>
         </form>
 
         {{-- Resultado: comanda de balcão --}}
@@ -144,6 +193,20 @@
                     <h2 id="resultado-titulo" class="font-display text-lg font-bold">Seu diagnóstico</h2>
                     <p class="text-sm text-forest-100">Atualiza enquanto você preenche</p>
                 </div>
+
+                {{-- Etapa da lei: 42h vale agora; 40h é a etapa final. --}}
+                <fieldset class="flex items-center justify-between gap-3 border-b border-line bg-forest-50 px-6 py-3">
+                    <legend class="sr-only">Etapa da lei</legend>
+                    <span class="text-sm font-medium text-forest-900" aria-hidden="true">Jornada semanal</span>
+                    <div class="inline-flex rounded-lg border border-forest-200 bg-surface p-0.5">
+                        @foreach ($stages as $stageOption)
+                            <label wire:key="stage-{{ $stageOption->value }}" class="cursor-pointer rounded-md px-3 py-1 text-sm font-semibold text-ink-muted has-checked:bg-forest-700 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-forest-700">
+                                <input type="radio" class="sr-only" name="stage" value="{{ $stageOption->value }}" wire:model.live="stage" />
+                                {{ $stageOption->value }} <span class="font-normal">{{ $stageOption === \App\Domain\Diagnostics\LawStage::FortyTwoHours ? 'agora' : 'depois' }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
 
                 <div class="space-y-5 p-6" aria-live="polite">
                     @if ($error)
@@ -227,9 +290,14 @@
                             Diagnóstico guardado. Vamos falar com você sobre a sua escala 5x2.
                         </p>
                     @else
-                        <form wire:submit="saveLead" class="space-y-3" novalidate>
+                        <details wire:ignore.self @if ($errors->hasAny(['email', 'consent'])) open @endif class="group">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-forest-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">
+                            Guardar este diagnóstico pelo e-mail
+                            <flux:icon.chevron-down variant="micro" class="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                        </summary>
+                        <form wire:submit="saveLead" class="mt-3 space-y-3" novalidate>
                             <label class="block text-sm font-medium">
-                                <span class="mb-1.5 block">Guardar este diagnóstico</span>
+                                <span class="sr-only">Seu e-mail</span>
                                 <input type="email" autocomplete="email" placeholder="seu@email.com.br" class="{{ $inputBase }}" wire:model="email" aria-describedby="lead-erro" />
                             </label>
 
@@ -253,6 +321,7 @@
                                 <span wire:loading wire:target="saveLead">Guardando…</span>
                             </button>
                         </form>
+                        </details>
                     @endif
                 </div>
             </div>
@@ -264,7 +333,7 @@
         <h2 id="faq-titulo" class="font-display text-2xl font-bold text-forest-900">Perguntas frequentes</h2>
         <div class="mt-6 divide-y divide-line rounded-xl border border-line bg-surface">
             @foreach ($faq as $item)
-                <details class="group p-5" wire:key="faq-{{ $loop->index }}">
+                <details wire:ignore.self class="group p-5" wire:key="faq-{{ $loop->index }}">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-700">
                         {{ $item['q'] }}
                         <flux:icon.chevron-down variant="micro" class="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />
