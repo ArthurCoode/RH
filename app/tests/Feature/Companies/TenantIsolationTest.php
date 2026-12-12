@@ -73,6 +73,11 @@ it('protects every company route against cross-company access', function () {
         if ($parameters !== []) {
             expect($response->status())->toBe(404, "Rota [{$route->uri()}] encontrou um registro da empresa B (esperado 404 pelo escopo).");
         } else {
+            // Atalhos como /escala redirecionam: segue e confere a página de destino.
+            if ($response->isRedirect()) {
+                $response = $this->actingAs($userA)->get((string) $response->headers->get('Location'));
+            }
+
             $response->assertOk()
                 ->assertDontSee('EMPRESA-SECRETA-B')
                 ->assertDontSee('MARCADOR-SECRETO-B');

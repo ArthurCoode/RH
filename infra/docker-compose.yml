@@ -28,5 +28,20 @@ services:
       - "127.0.0.1:1035:1025"   # SMTP
       - "127.0.0.1:8035:8025"   # interface web: http://localhost:8035
 
+  # Serviço de escalas. Opcional (perfil "solver"): docker compose --profile solver up -d
+  # Precisa de SOLVER_SECRET igual ao do app/.env. Alcança o app no host por host.docker.internal:
+  # no app/.env, SOLVER_URL=http://127.0.0.1:8095 e SOLVER_CALLBACK_URL=http://host.docker.internal:8010
+  solver:
+    profiles: ["solver"]
+    build: ../solver
+    restart: unless-stopped
+    environment:
+      SOLVER_SECRET: ${SOLVER_SECRET:?defina SOLVER_SECRET}
+    ports:
+      - "127.0.0.1:8095:8095"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 768m
+
 volumes:
   postgres-data:

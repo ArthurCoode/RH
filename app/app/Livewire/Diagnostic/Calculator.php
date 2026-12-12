@@ -5,6 +5,7 @@ namespace App\Livewire\Diagnostic;
 use App\Domain\Diagnostics\CoverageBand;
 use App\Domain\Diagnostics\DiagnosticCalculator;
 use App\Domain\Diagnostics\DiagnosticInput;
+use App\Domain\Diagnostics\DiagnosticParameters;
 use App\Domain\Diagnostics\DiagnosticResult;
 use App\Domain\Diagnostics\InvalidDiagnosticInput;
 use App\Domain\Diagnostics\LawStage;
@@ -127,9 +128,15 @@ class Calculator extends Component
     {
         $this->normalizeCoverageState();
 
+        $employees = filter_var($this->employees, FILTER_VALIDATE_INT);
+
         return view('livewire.diagnostic.calculator', [
             'weekdays' => Weekday::cases(),
             'stages' => LawStage::cases(),
+            'peopleHelp' => $this->peopleAtOnceHelp(
+                DiagnosticParameters::forStage(LawStage::tryFrom($this->stage) ?? LawStage::FortyTwoHours),
+                $employees === false ? null : $employees,
+            ),
         ]);
     }
 

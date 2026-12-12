@@ -3,6 +3,8 @@
 namespace App\Livewire\Concerns;
 
 use App\Domain\Diagnostics\CoverageBand;
+use App\Domain\Diagnostics\DiagnosticCalculator;
+use App\Domain\Diagnostics\DiagnosticParameters;
 use App\Domain\Diagnostics\InvalidDiagnosticInput;
 use App\Domain\Diagnostics\Weekday;
 use App\Support\BrazilianFormat;
@@ -143,6 +145,47 @@ trait EditsWeeklyCoverage
     protected function coverageBands(): array
     {
         return $this->isDetailed() ? $this->detailedBands() : $this->simpleBands();
+    }
+
+    /**
+     * Ajuda ao vivo da pergunta "quantas pessoas ao mesmo tempo", no modo rápido.
+     *
+     * - explanation: por que a equipe total é maior que o número digitado;
+     * - warning: o número digitado é igual ou maior que a equipe (sinal de que a
+     *   pessoa informou o total da equipe, e não quantas ficam juntas).
+     *
+     * @return array{explanation: string|null, warning: string|null}
+     */
+    protected function peopleAtOnceHelp(DiagnosticParameters $parameters, ?int $teamSize): array
+    {
+        $none = ['explanation' => null, 'warning' => null];
+
+        if ($this->isDetailed()) {
+            return $none;
+        }
+
+        try {
+            $bands = $this->simpleBands();
+            $required = (new DiagnosticCalculator)->requiredEmployees($bands, $parameters);
+        } catch (InvalidDiagnosticInput) {
+            return $none;
+        }
+
+        $atOnce = $bands[0]->minPeople;
+        $days = count($bands);
+        $restDays = 7 - $parameters->workDaysPerWeek;
+
+        $explanation = 'Com '.$atOnce.' ao mesmo tempo, das '.BrazilianFormat::minutesToTime($bands[0]->startMinute)
+            .' às '.BrazilianFormat::minutesToTime($bands[0]->endMinute).', '.$days.' '.($days === 1 ? 'dia' : 'dias').' por semana, '
+            .'a equipe precisa de pelo menos '.$required.' '.($required === 1 ? 'pessoa' : 'pessoas')
+            .': cada uma trabalha no máximo '.BrazilianFormat::duration($parameters->weeklyMaxMinutes).' por semana e folga '
+            .$restDays.' '.($restDays === 1 ? 'dia' : 'dias').'.';
+
+        $warning = $teamSize !== null && $teamSize > 0 && $atOnce > 1 && $atOnce >= $teamSize
+            ? 'Esse número é de pessoas trabalhando juntas, não o total da equipe ('.$teamSize.'). Confira se é isso mesmo.'
+            : null;
+
+        return ['explanation' => $explanation, 'warning' => $warning];
     }
 
     /**

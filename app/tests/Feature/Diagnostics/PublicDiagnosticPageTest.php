@@ -193,3 +193,15 @@ it('does not let the client reset the sent flag', function () {
     Livewire::test(Calculator::class)
         ->set('leadSent', true);
 })->throws(CannotUpdateLockedPropertyException::class);
+
+it('tells the visitor that people at once is not the whole team', function () {
+    Livewire::test(Calculator::class)
+        ->set('openDays', [1, 2, 3, 4, 5, 6])
+        ->set('opensAt', '07:00')
+        ->set('closesAt', '19:00')
+        ->set('peopleAtOnce', '10')
+        ->set('employees', '10')
+        ->assertSee('Com 10 ao mesmo tempo')
+        ->assertSee('pelo menos 18 pessoas')
+        ->assertSee('não o total da equipe (10)');
+});

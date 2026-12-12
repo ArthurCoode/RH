@@ -158,9 +158,13 @@ class Coverage extends Component
         $this->normalizeCoverageState();
         $this->skillNeeds = $this->normalizedSkillNeeds();
 
+        $parameters = app(CurrentRuleSet::class)->for($this->unit->company_id)->parameters();
+        $team = Employee::query()->active()->where('unit_id', $this->unit->id)->count();
+
         return view('livewire.units.coverage', [
             'weekdays' => Weekday::cases(),
-            'dailyLimit' => BrazilianFormat::duration(app(CurrentRuleSet::class)->for($this->unit->company_id)->parameters()->dailyNormalMaxMinutes),
+            'dailyLimit' => BrazilianFormat::duration($parameters->dailyNormalMaxMinutes),
+            'peopleHelp' => $this->peopleAtOnceHelp($parameters, $team),
         ]);
     }
 

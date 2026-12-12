@@ -114,3 +114,24 @@ it('lets employees see but not change the coverage', function () {
         ->call('save')
         ->assertForbidden();
 });
+
+it('explains why the team is bigger than the people at once, live', function () {
+    Livewire::test(Coverage::class, ['unit' => $this->unit])
+        ->set('openDays', [1, 2, 3, 4, 5, 6])
+        ->set('opensAt', '07:00')
+        ->set('closesAt', '19:00')
+        ->set('peopleAtOnce', '3')
+        ->assertSee('Não é o total da equipe.')
+        ->assertSee('Com 3 ao mesmo tempo, das 07:00 às 19:00, 6 dias por semana, a equipe precisa de pelo menos 6 pessoas')
+        ->assertSee('folga 2 dias');
+});
+
+it('warns when the number looks like the whole team instead of people at once', function () {
+    Employee::factory()->count(4)->for($this->unit)->create();
+
+    Livewire::test(Coverage::class, ['unit' => $this->unit])
+        ->set('peopleAtOnce', '2')
+        ->assertDontSee('não o total da equipe (4)')
+        ->set('peopleAtOnce', '4')
+        ->assertSee('Esse número é de pessoas trabalhando juntas, não o total da equipe (4). Confira se é isso mesmo.');
+});

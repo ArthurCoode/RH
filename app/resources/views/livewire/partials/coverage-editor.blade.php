@@ -39,9 +39,24 @@
 </fieldset>
 
 <fieldset wire:key="q-people" class="space-y-3">
-    <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">3</span> Quantas pessoas precisam estar trabalhando ao mesmo tempo?</legend>
-    <input type="number" min="1" max="100" inputmode="numeric" class="{{ $inputBase }} max-w-32" wire:model.live.debounce.400ms="peopleAtOnce" aria-describedby="pessoas-ajuda" aria-label="Pessoas trabalhando ao mesmo tempo" />
-    <p id="pessoas-ajuda" class="text-sm text-ink-muted">Pense no horário mais movimentado.</p>
+    <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">3</span> Quantas pessoas ficam na loja ao mesmo tempo, no horário mais cheio?</legend>
+    <input type="number" min="1" max="100" inputmode="numeric" class="{{ $inputBase }} max-w-32" wire:model.live.debounce.400ms="peopleAtOnce" aria-describedby="pessoas-ajuda pessoas-conta" aria-label="Pessoas trabalhando ao mesmo tempo" />
+    <p id="pessoas-ajuda" class="text-sm text-ink-muted">Não é o total da equipe. Ex.: 3 pessoas no balcão ao mesmo tempo.</p>
+    @php $peopleHelp = $peopleHelp ?? ['explanation' => null, 'warning' => null]; @endphp
+    <div id="pessoas-conta" aria-live="polite" class="space-y-2">
+        @if ($peopleHelp['warning'])
+            <p wire:key="people-warning" class="rh-rise flex gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-ink" role="alert">
+                <flux:icon.exclamation-triangle variant="mini" class="shrink-0 text-warning" />
+                <span>{{ $peopleHelp['warning'] }}</span>
+            </p>
+        @endif
+        @if ($peopleHelp['explanation'])
+            <p class="flex gap-2 rounded-lg bg-forest-50 p-3 text-sm text-ink">
+                <flux:icon.information-circle variant="mini" class="shrink-0 text-forest-700" />
+                <span>{{ $peopleHelp['explanation'] }}</span>
+            </p>
+        @endif
+    </div>
 </fieldset>
 
 <p class="text-sm text-ink-muted">

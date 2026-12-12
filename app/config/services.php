@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Serviço de escalas (Java + Timefold, pasta solver/). Rede privada + HMAC.
+    'solver' => [
+        'url' => env('SOLVER_URL', 'http://127.0.0.1:8095'),
+        'secret' => env('SOLVER_SECRET'),
+        // Endereço pelo qual o serviço alcança este app (vazio = APP_URL).
+        'callback_url' => env('SOLVER_CALLBACK_URL'),
+        'timeout_seconds' => 5,
+    ],
+
 ];

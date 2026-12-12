@@ -15,7 +15,7 @@ it('greets the owner and lists the setup steps with progress', function () {
         ->assertSee('Primeiros passos')
         ->assertSee('2 de 5 concluídos')
         ->assertSee('Ver unidades')
-        ->assertSee('Em breve')
+        ->assertSee('Gerar escala')
         ->assertSeeLivewire(Tutorial::class);
 });
 
