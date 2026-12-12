@@ -11,6 +11,7 @@ final readonly class StaffMember
      * @param  list<int>  $skillIds
      * @param  list<TimeWindow>  $unavailable
      * @param  list<TimeWindow>  $preferred
+     * @param  int|null  $previousSundayEnd  a que horas saiu no domingo da semana anterior (null: folgou)
      */
     public function __construct(
         public int $id,
@@ -18,6 +19,7 @@ final readonly class StaffMember
         public array $skillIds = [],
         public array $unavailable = [],
         public array $preferred = [],
+        public ?int $previousSundayEnd = null,
     ) {}
 
     public function hasSkill(?int $skillId): bool

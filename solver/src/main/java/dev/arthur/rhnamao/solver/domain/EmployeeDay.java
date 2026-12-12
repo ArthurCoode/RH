@@ -2,6 +2,7 @@ package dev.arthur.rhnamao.solver.domain;
 
 import ai.timefold.solver.core.api.domain.common.PlanningId;
 import ai.timefold.solver.core.api.domain.entity.PlanningEntity;
+import ai.timefold.solver.core.api.domain.entity.PlanningPin;
 import ai.timefold.solver.core.api.domain.valuerange.ValueRangeProvider;
 import ai.timefold.solver.core.api.domain.variable.PlanningVariable;
 import java.util.List;
@@ -28,6 +29,10 @@ public class EmployeeDay {
     @PlanningVariable(valueRangeProviderRefs = "shiftOptions", allowsUnassigned = true)
     private ShiftOption shift;
 
+    /** Ajuste manual travado pelo gestor: o solver não muda este dia. */
+    @PlanningPin
+    private boolean pinned;
+
     public EmployeeDay() {
     }
 
@@ -41,6 +46,17 @@ public class EmployeeDay {
         this.weekday = weekday;
         this.options = List.copyOf(options);
         this.shift = shift;
+    }
+
+    /** Dia travado: a única opção é o turno que o gestor escolheu. */
+    public static EmployeeDay pinned(Employee employee, int weekday, ShiftOption shift) {
+        var day = new EmployeeDay(employee, weekday, List.of(shift), shift);
+        day.pinned = true;
+        return day;
+    }
+
+    public boolean isPinned() {
+        return pinned;
     }
 
     public boolean isWorking() {

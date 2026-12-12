@@ -35,6 +35,7 @@ final readonly class ComplianceMessages
             ComplianceRule::WeeklyRestDays => "{$who} trabalha ".($details['days'] ?? 0).' dias na semana; o máximo é '.($details['limit'] ?? 0).' ('.(7 - ($details['limit'] ?? 0)).' folgas).',
             ComplianceRule::RestBetweenShifts => "{$who} sai às {$time('previousEnd')} de ".$this->day(($finding->weekday ?? 2) - 1)
                 ." e entraria às {$time('nextStart')} de {$day}: são {$duration($details['rest'] ?? 0)} de descanso, o mínimo é {$duration($details['limit'] ?? 0)}.",
+            ComplianceRule::RestAfterPreviousWeek => "{$who} saiu às {$time('previousEnd')} do domingo anterior e entraria às {$time('nextStart')} de segunda: são {$duration($details['rest'] ?? 0)} de descanso, o mínimo é {$duration($details['limit'] ?? 0)}.",
             ComplianceRule::WeeklyOvertime => "{$who}: {$duration($finding->amount)} de hora extra na semana.",
             ComplianceRule::DailyOvertime => "{$who}, {$day}: {$duration($finding->amount)} de hora extra.",
             ComplianceRule::OutsidePreferredHours => "{$who}, {$day}: {$duration($finding->amount)} fora do horário preferido.",

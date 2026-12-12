@@ -52,7 +52,7 @@ it('only blocks on mandatory rules', function () {
     $blocking = array_filter(ComplianceRule::cases(), fn (ComplianceRule $rule) => $rule->isBlocking());
 
     expect(array_map(fn ($rule) => $rule->value, array_values($blocking)))
-        ->toBe(['unavailable', 'daily-maximum', 'weekly-rest-days', 'rest-between-shifts']);
+        ->toBe(['unavailable', 'daily-maximum', 'weekly-rest-days', 'rest-between-shifts', 'rest-after-previous-week']);
 });
 
 it('refuses two shifts for the same person on the same day', function () {

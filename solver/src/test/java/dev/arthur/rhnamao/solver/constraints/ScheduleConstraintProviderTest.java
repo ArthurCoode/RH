@@ -160,6 +160,32 @@ class ScheduleConstraintProviderTest {
     }
 
     @Nested
+    class RestAfterPreviousWeek {
+
+        static Employee leftSundayAt(long id, String time) {
+            return new Employee(id, 2520, Set.of(), List.of(), List.of(), minutes(time));
+        }
+
+        @Test
+        void closingLastSundayThenOpeningMondayIsPenalized() {
+            // Saiu 22:00 no domingo anterior, entra 07:00 na segunda: faltam 2h.
+            verifier.verifyThat(ScheduleConstraintProvider::restAfterPreviousWeek)
+                    .given(RULES, day(leftSundayAt(1, "22:00"), shift(1, "07:00", "16:00", 60)))
+                    .penalizesBy(120);
+        }
+
+        @Test
+        void enoughRestOrNoSundayShiftIsFine() {
+            verifier.verifyThat(ScheduleConstraintProvider::restAfterPreviousWeek)
+                    .given(RULES,
+                            day(leftSundayAt(1, "14:00"), shift(1, "07:00", "16:00", 60)),
+                            day(employee(2), shift(1, "07:00", "16:00", 60)),
+                            day(leftSundayAt(3, "22:00"), shift(2, "07:00", "16:00", 60)))
+                    .hasNoImpact();
+        }
+    }
+
+    @Nested
     class MinimumCoverage {
 
         @Test

@@ -65,6 +65,7 @@ class SharedRuleCasesTest {
         CONSTRAINTS.put(ScheduleConstraintProvider.DAILY_MAXIMUM, ScheduleConstraintProvider::dailyMaximum);
         CONSTRAINTS.put(ScheduleConstraintProvider.WEEKLY_REST_DAYS, ScheduleConstraintProvider::weeklyRestDays);
         CONSTRAINTS.put(ScheduleConstraintProvider.REST_BETWEEN_SHIFTS, ScheduleConstraintProvider::restBetweenShifts);
+        CONSTRAINTS.put(ScheduleConstraintProvider.REST_AFTER_PREVIOUS_WEEK, ScheduleConstraintProvider::restAfterPreviousWeek);
         CONSTRAINTS.put(ScheduleConstraintProvider.WEEKLY_OVERTIME, ScheduleConstraintProvider::weeklyOvertime);
         CONSTRAINTS.put(ScheduleConstraintProvider.DAILY_OVERTIME, ScheduleConstraintProvider::dailyOvertime);
         CONSTRAINTS.put(ScheduleConstraintProvider.UNUSED_CONTRACT_HOURS, ScheduleConstraintProvider::unusedContractHours);
@@ -131,7 +132,8 @@ class SharedRuleCasesTest {
         Map<Long, Employee> employees = new LinkedHashMap<>();
         for (var input : ruleCase.employees()) {
             employees.put(input.id(), new Employee(input.id(), input.contractWeeklyMinutes(),
-                    input.skillIds() == null ? null : new HashSet<>(input.skillIds()), input.unavailable(), input.preferred()));
+                    input.skillIds() == null ? null : new HashSet<>(input.skillIds()), input.unavailable(), input.preferred(),
+                    input.previousSundayEnd()));
         }
 
         List<EmployeeDay> days = ruleCase.shifts().stream()

@@ -27,6 +27,7 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
     public static final String DAILY_MAXIMUM = "daily-maximum";
     public static final String WEEKLY_REST_DAYS = "weekly-rest-days";
     public static final String REST_BETWEEN_SHIFTS = "rest-between-shifts";
+    public static final String REST_AFTER_PREVIOUS_WEEK = "rest-after-previous-week";
     public static final String MINIMUM_COVERAGE = "minimum-coverage";
     public static final String WEEKLY_OVERTIME = "weekly-overtime";
     public static final String DAILY_OVERTIME = "daily-overtime";
@@ -47,6 +48,7 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
             dailyMaximum(factory),
             weeklyRestDays(factory),
             restBetweenShifts(factory),
+            restAfterPreviousWeek(factory),
             minimumCoverage(factory),
             weeklyOvertime(factory),
             dailyOvertime(factory),
@@ -96,6 +98,20 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .penalize(HardMediumSoftScore.ofHard(1),
                         (today, tomorrow, rules) -> rules.interShiftRestMinutes() - restMinutes(today, tomorrow))
                 .asConstraint(REST_BETWEEN_SHIFTS);
+    }
+
+    /**
+     * Segunda-feira: descanso desde a saída no domingo da semana anterior. Fica separada da
+     * regra acima porque o domingo anterior não é um dia desta escala, só um fato.
+     */
+    Constraint restAfterPreviousWeek(ConstraintFactory factory) {
+        return working(factory)
+                .filter(day -> day.getWeekday() == 1 && day.getEmployee().previousSundayEnd() != null)
+                .join(Rules.class)
+                .filter((day, rules) -> restAfterPreviousWeekMinutes(day) < rules.interShiftRestMinutes())
+                .penalize(HardMediumSoftScore.ofHard(1),
+                        (day, rules) -> rules.interShiftRestMinutes() - restAfterPreviousWeekMinutes(day))
+                .asConstraint(REST_AFTER_PREVIOUS_WEEK);
     }
 
     // -------------------------------------------------------------- medium
@@ -173,5 +189,9 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
 
     static int restMinutes(EmployeeDay today, EmployeeDay tomorrow) {
         return (24 * 60 - today.getShift().end()) + tomorrow.getShift().start();
+    }
+
+    public static int restAfterPreviousWeekMinutes(EmployeeDay monday) {
+        return (24 * 60 - monday.getEmployee().previousSundayEnd()) + monday.getShift().start();
     }
 }

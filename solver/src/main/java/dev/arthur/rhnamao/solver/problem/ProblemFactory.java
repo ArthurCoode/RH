@@ -24,6 +24,8 @@ import java.util.TreeMap;
  *    funcionamento: cada duração de trabalho + a pausa obrigatória, começando em
  *    passos regulares a partir da abertura e terminando em passos a partir do fechamento.
  * 3. Para cada pessoa e dia, guarda só os turnos que não batem em indisponibilidade.
+ * 4. Dias travados pelo gestor entram prontos (EmployeeDay.pinned), mesmo fora do horário
+ *    ou em conflito: quem decidiu foi o gestor, e o validador avisa.
  */
 public final class ProblemFactory {
 
@@ -40,15 +42,30 @@ public final class ProblemFactory {
                         input.contractWeeklyMinutes(),
                         input.skillIds() == null ? Set.of() : new HashSet<>(input.skillIds()),
                         input.unavailable(),
-                        input.preferred()))
+                        input.preferred(),
+                        input.previousSundayEnd()))
                 .toList();
+
+        Map<String, SolveRequest.PinnedShift> pinnedByDay = new LinkedHashMap<>();
+        for (var pin : request.pinned()) {
+            pinnedByDay.put(pin.employeeId() + "-" + pin.weekday(), pin);
+        }
 
         List<CoverageSlot> slots = slots(request.demands());
         Map<Integer, List<ShiftOption>> optionsByDay = shiftOptions(request.demands(), rules, request.shiftSettings());
 
         List<EmployeeDay> days = new ArrayList<>();
         for (var employee : employees) {
+            for (int weekday = 1; weekday <= 7; weekday++) {
+                var pin = pinnedByDay.get(employee.id() + "-" + weekday);
+                if (pin != null) {
+                    days.add(EmployeeDay.pinned(employee, weekday, new ShiftOption(pin.start(), pin.end(), pin.breakMinutes())));
+                }
+            }
             optionsByDay.forEach((weekday, options) -> {
+                if (pinnedByDay.containsKey(employee.id() + "-" + weekday)) {
+                    return;
+                }
                 List<ShiftOption> allowed = options.stream()
                         .filter(option -> employee.unavailableMinutes(weekday, option) == 0)
                         .toList();

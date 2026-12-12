@@ -37,6 +37,10 @@ public final class HardRuleChecker {
             if (day.workMinutes() > rules.dailyMaxMinutes()) {
                 counts.merge(ScheduleConstraintProvider.DAILY_MAXIMUM, 1, Integer::sum);
             }
+            if (day.getWeekday() == 1 && day.getEmployee().previousSundayEnd() != null
+                    && ScheduleConstraintProvider.restAfterPreviousWeekMinutes(day) < rules.interShiftRestMinutes()) {
+                counts.merge(ScheduleConstraintProvider.REST_AFTER_PREVIOUS_WEEK, 1, Integer::sum);
+            }
         }
 
         Map<Long, List<EmployeeDay>> byEmployee = working.stream()

@@ -5,13 +5,22 @@ import java.util.Set;
 
 /**
  * Fato do problema: quem pode trabalhar. Só ids e números; o nome fica no Laravel.
+ *
+ * previousSundayEnd: a que horas a pessoa saiu no domingo da semana anterior (minutos desde
+ * 00:00), ou null se folgou. Serve para o descanso de domingo para segunda.
  */
 public record Employee(
         long id,
         int contractWeeklyMinutes,
         Set<Long> skillIds,
         List<TimeWindow> unavailable,
-        List<TimeWindow> preferred) {
+        List<TimeWindow> preferred,
+        Integer previousSundayEnd) {
+
+    public Employee(long id, int contractWeeklyMinutes, Set<Long> skillIds,
+            List<TimeWindow> unavailable, List<TimeWindow> preferred) {
+        this(id, contractWeeklyMinutes, skillIds, unavailable, preferred, null);
+    }
 
     public Employee {
         skillIds = skillIds == null ? Set.of() : Set.copyOf(skillIds);

@@ -3,7 +3,10 @@ package dev.arthur.rhnamao.solver.problem;
 import dev.arthur.rhnamao.solver.domain.TimeWindow;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Valida o pedido antes de gastar CPU. Limites de tamanho protegem o serviço de um
@@ -67,8 +70,14 @@ public final class RequestValidator {
                 }
                 validateWindows(employee.unavailable(), errors);
                 validateWindows(employee.preferred(), errors);
+                if (employee.previousSundayEnd() != null
+                        && (employee.previousSundayEnd() < 1 || employee.previousSundayEnd() > MINUTES_PER_DAY)) {
+                    errors.add("employee " + employee.id() + ": previousSundayEnd fora do dia");
+                }
             }
         }
+
+        validatePinned(request, errors);
 
         if (request.demands() == null || request.demands().isEmpty() || request.demands().size() > MAX_DEMANDS) {
             errors.add("demands: de 1 a " + MAX_DEMANDS);
@@ -82,6 +91,22 @@ public final class RequestValidator {
 
         if (!errors.isEmpty()) {
             throw new InvalidProblem(errors);
+        }
+    }
+
+    /** Turnos travados: de pessoas do pedido, um por pessoa por dia, dentro do dia. */
+    private static void validatePinned(SolveRequest request, List<String> errors) {
+        Set<Long> ids = request.employees() == null ? Set.of()
+                : request.employees().stream().map(SolveRequest.EmployeeInput::id).collect(Collectors.toSet());
+        Set<String> seen = new HashSet<>();
+
+        for (var pin : request.pinned()) {
+            if (!ids.contains(pin.employeeId())
+                    || !validWindow(pin.weekday(), pin.start(), pin.end())
+                    || pin.breakMinutes() < 0 || pin.breakMinutes() >= pin.end() - pin.start()
+                    || !seen.add(pin.employeeId() + "-" + pin.weekday())) {
+                errors.add("turno travado inválido: " + pin);
+            }
         }
     }
 

@@ -4,6 +4,7 @@ namespace App\Domain\Scheduling\Solver;
 
 use App\Domain\Rules\Models\RuleSet;
 use App\Domain\Scheduling\Compliance\Demand;
+use App\Domain\Scheduling\Compliance\PlannedShift;
 use App\Domain\Scheduling\Compliance\StaffMember;
 use App\Domain\Scheduling\Compliance\TimeWindow;
 use App\Domain\Scheduling\Compliance\UnitInputs;
@@ -19,7 +20,7 @@ use App\Domain\Scheduling\Models\ScheduleRun;
 final class SolverProblem
 {
     /**
-     * @return array{runId: string, callbackUrl: string, limits: array{spentSeconds: int, unimprovedSeconds: int}, rules: array<string, mixed>, shiftSettings: array{stepMinutes: int, workLengthsMinutes: list<int>}, employees: list<array<string, mixed>>, demands: list<array<string, int|null>>}
+     * @return array{runId: string, callbackUrl: string, limits: array{spentSeconds: int, unimprovedSeconds: int}, rules: array<string, mixed>, shiftSettings: array{stepMinutes: int, workLengthsMinutes: list<int>}, employees: list<array<string, mixed>>, demands: list<array<string, int|null>>, pinned: list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int}>}
      */
     public function build(Schedule $schedule, ScheduleRun $run, RuleSet $ruleSet): array
     {
@@ -34,6 +35,7 @@ final class SolverProblem
             'shiftSettings' => $this->shiftSettings($ruleSet),
             'employees' => $this->employees($schedule),
             'demands' => $this->demands($schedule),
+            'pinned' => $this->pinned($schedule),
         ];
     }
 
@@ -89,7 +91,7 @@ final class SolverProblem
     }
 
     /**
-     * @return list<array{id: int, contractWeeklyMinutes: int, skillIds: list<int>, unavailable: list<array{weekday: int, start: int, end: int}>, preferred: list<array{weekday: int, start: int, end: int}>}>
+     * @return list<array{id: int, contractWeeklyMinutes: int, skillIds: list<int>, unavailable: list<array{weekday: int, start: int, end: int}>, preferred: list<array{weekday: int, start: int, end: int}>, previousSundayEnd: int|null}>
      */
     private function employees(Schedule $schedule): array
     {
@@ -101,7 +103,24 @@ final class SolverProblem
             'skillIds' => $member->skillIds,
             'unavailable' => array_map($window, $member->unavailable),
             'preferred' => array_map($window, $member->preferred),
-        ], UnitInputs::staff($schedule->unit_id));
+            'previousSundayEnd' => $member->previousSundayEnd,
+        ], UnitInputs::staff($schedule->unit_id, $schedule->week_start));
+    }
+
+    /**
+     * Ajustes travados pelo gestor: o serviço os mantém e completa o resto.
+     *
+     * @return list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int}>
+     */
+    private function pinned(Schedule $schedule): array
+    {
+        return array_map(fn (PlannedShift $shift) => [
+            'employeeId' => $shift->employeeId,
+            'weekday' => $shift->weekday,
+            'start' => $shift->start,
+            'end' => $shift->end,
+            'breakMinutes' => $shift->breakMinutes,
+        ], UnitInputs::pinnedShifts($schedule));
     }
 
     /**

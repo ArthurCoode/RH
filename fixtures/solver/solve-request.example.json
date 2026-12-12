@@ -1,56 +1,118 @@
 {
-    "runId": "0b7c6f0e-6a53-4f43-9a55-3c1f2e9d8a10",
-    "callbackUrl": "http://127.0.0.1:8099/webhooks/solver/0b7c6f0e-6a53-4f43-9a55-3c1f2e9d8a10",
-    "limits": {
-        "spentSeconds": 5,
-        "unimprovedSeconds": 2
-    },
-    "rules": {
-        "weeklyMaxMinutes": 2520,
-        "dailyNormalMaxMinutes": 504,
-        "dailyOvertimeMaxMinutes": 120,
-        "workDaysPerWeek": 5,
-        "interShiftRestMinutes": 660,
-        "breaks": [
-            { "aboveMinutes": 360, "breakMinutes": 60 },
-            { "aboveMinutes": 240, "breakMinutes": 15 }
-        ]
-    },
-    "shiftSettings": {
-        "stepMinutes": 30,
-        "workLengthsMinutes": [240, 360, 420, 480, 504, 564, 624]
-    },
-    "employees": [
-        {
-            "id": 1,
-            "contractWeeklyMinutes": 2520,
-            "skillIds": [10],
-            "unavailable": [],
-            "preferred": []
-        },
-        {
-            "id": 2,
-            "contractWeeklyMinutes": 2520,
-            "skillIds": [],
-            "unavailable": [
-                { "weekday": 1, "start": 420, "end": 720 }
-            ],
-            "preferred": [
-                { "weekday": 3, "start": 720, "end": 1140 }
-            ]
-        },
-        {
-            "id": 3,
-            "contractWeeklyMinutes": 1800,
-            "skillIds": [10],
-            "unavailable": [],
-            "preferred": []
-        }
-    ],
-    "demands": [
-        { "weekday": 1, "start": 420, "end": 1140, "skillId": null, "minPeople": 1 },
-        { "weekday": 1, "start": 420, "end": 1140, "skillId": 10, "minPeople": 1 },
-        { "weekday": 3, "start": 420, "end": 1140, "skillId": null, "minPeople": 1 },
-        { "weekday": 6, "start": 480, "end": 780, "skillId": null, "minPeople": 1 }
+  "runId": "0b7c6f0e-6a53-4f43-9a55-3c1f2e9d8a10",
+  "callbackUrl": "http://127.0.0.1:8099/webhooks/solver/0b7c6f0e-6a53-4f43-9a55-3c1f2e9d8a10",
+  "limits": {
+    "spentSeconds": 5,
+    "unimprovedSeconds": 2
+  },
+  "rules": {
+    "weeklyMaxMinutes": 2520,
+    "dailyNormalMaxMinutes": 504,
+    "dailyOvertimeMaxMinutes": 120,
+    "workDaysPerWeek": 5,
+    "interShiftRestMinutes": 660,
+    "breaks": [
+      {
+        "aboveMinutes": 360,
+        "breakMinutes": 60
+      },
+      {
+        "aboveMinutes": 240,
+        "breakMinutes": 15
+      }
     ]
+  },
+  "shiftSettings": {
+    "stepMinutes": 30,
+    "workLengthsMinutes": [
+      240,
+      360,
+      420,
+      480,
+      504,
+      564,
+      624
+    ]
+  },
+  "employees": [
+    {
+      "id": 1,
+      "contractWeeklyMinutes": 2520,
+      "skillIds": [
+        10
+      ],
+      "unavailable": [],
+      "preferred": [],
+      "previousSundayEnd": 1320
+    },
+    {
+      "id": 2,
+      "contractWeeklyMinutes": 2520,
+      "skillIds": [],
+      "unavailable": [
+        {
+          "weekday": 1,
+          "start": 420,
+          "end": 720
+        }
+      ],
+      "preferred": [
+        {
+          "weekday": 3,
+          "start": 720,
+          "end": 1140
+        }
+      ],
+      "previousSundayEnd": null
+    },
+    {
+      "id": 3,
+      "contractWeeklyMinutes": 1800,
+      "skillIds": [
+        10
+      ],
+      "unavailable": [],
+      "preferred": [],
+      "previousSundayEnd": null
+    }
+  ],
+  "demands": [
+    {
+      "weekday": 1,
+      "start": 420,
+      "end": 1140,
+      "skillId": null,
+      "minPeople": 1
+    },
+    {
+      "weekday": 1,
+      "start": 420,
+      "end": 1140,
+      "skillId": 10,
+      "minPeople": 1
+    },
+    {
+      "weekday": 3,
+      "start": 420,
+      "end": 1140,
+      "skillId": null,
+      "minPeople": 1
+    },
+    {
+      "weekday": 6,
+      "start": 480,
+      "end": 780,
+      "skillId": null,
+      "minPeople": 1
+    }
+  ],
+  "pinned": [
+    {
+      "employeeId": 1,
+      "weekday": 3,
+      "start": 480,
+      "end": 1020,
+      "breakMinutes": 60
+    }
+  ]
 }

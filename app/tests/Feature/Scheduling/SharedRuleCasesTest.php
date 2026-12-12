@@ -35,7 +35,7 @@ function validateRuleCase(array $case): ComplianceReport
 
     return (new ScheduleValidator)->validate(
         new WeekRules($rules['weeklyMaxMinutes'], $rules['dailyNormalMaxMinutes'], $rules['dailyOvertimeMaxMinutes'], $rules['workDaysPerWeek'], $rules['interShiftRestMinutes']),
-        array_map(fn (array $e) => new StaffMember($e['id'], $e['contractWeeklyMinutes'], $e['skillIds'], $windows($e['unavailable']), $windows($e['preferred'])), $case['employees']),
+        array_map(fn (array $e) => new StaffMember($e['id'], $e['contractWeeklyMinutes'], $e['skillIds'], $windows($e['unavailable']), $windows($e['preferred']), $e['previousSundayEnd'] ?? null), $case['employees']),
         array_map(fn (array $d) => new Demand($d['weekday'], $d['start'], $d['end'], $d['skillId'], $d['minPeople']), $case['demands']),
         array_map(fn (array $s) => new PlannedShift($s['employeeId'], $s['weekday'], $s['start'], $s['end'], $s['breakMinutes']), $case['shifts']),
     );
@@ -65,5 +65,5 @@ it('finds exactly the violations, warnings and gaps the Java service finds', fun
 })->with('rule cases');
 
 it('has shared rule cases to check', function () {
-    expect(glob(SHARED_RULE_CASES.'/*.json'))->toHaveCount(5);
+    expect(glob(SHARED_RULE_CASES.'/*.json'))->toHaveCount(6);
 });

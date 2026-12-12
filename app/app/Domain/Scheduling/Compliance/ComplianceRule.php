@@ -13,6 +13,7 @@ enum ComplianceRule: string
     case DailyMaximum = 'daily-maximum';
     case WeeklyRestDays = 'weekly-rest-days';
     case RestBetweenShifts = 'rest-between-shifts';
+    case RestAfterPreviousWeek = 'rest-after-previous-week';
 
     // Avisos: o gestor decide.
     case WeeklyOvertime = 'weekly-overtime';
@@ -23,7 +24,7 @@ enum ComplianceRule: string
     public function isBlocking(): bool
     {
         return match ($this) {
-            self::Unavailable, self::DailyMaximum, self::WeeklyRestDays, self::RestBetweenShifts => true,
+            self::Unavailable, self::DailyMaximum, self::WeeklyRestDays, self::RestBetweenShifts, self::RestAfterPreviousWeek => true,
             default => false,
         };
     }
@@ -35,6 +36,7 @@ enum ComplianceRule: string
             self::DailyMaximum => 'Jornada do dia acima do limite com hora extra',
             self::WeeklyRestDays => 'Menos folgas na semana do que a regra exige',
             self::RestBetweenShifts => 'Descanso entre um dia e o seguinte abaixo do mínimo',
+            self::RestAfterPreviousWeek => 'Descanso desde o domingo da semana anterior abaixo do mínimo',
             self::WeeklyOvertime => 'Hora extra na semana',
             self::DailyOvertime => 'Hora extra no dia',
             self::OutsidePreferredHours => 'Fora do horário preferido',

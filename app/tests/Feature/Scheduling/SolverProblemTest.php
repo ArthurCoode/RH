@@ -5,6 +5,7 @@ use App\Domain\Employees\Enums\AvailabilityKind;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Rules\CurrentRuleSet;
 use App\Domain\Scheduling\Models\Schedule;
+use App\Domain\Scheduling\Models\Shift;
 use App\Domain\Scheduling\Solver\SolverProblem;
 use Illuminate\Support\Str;
 
@@ -30,6 +31,15 @@ function jsonShape(mixed $value): mixed
     return $shape;
 }
 
+/**
+ * Turno no domingo 13/12, na escala da semana anterior (07/12).
+ */
+function lastSundayShift(Unit $unit, Employee $employee, int $end): void
+{
+    $previous = Schedule::query()->firstOrCreate(['unit_id' => $unit->id, 'week_start' => '2026-12-07'], ['status' => 'draft']);
+    Shift::query()->create(['schedule_id' => $previous->id, 'employee_id' => $employee->id, 'date' => '2026-12-13', 'start_minute' => $end - 480, 'end_minute' => $end, 'break_minutes' => 60, 'source' => 'manual']);
+}
+
 beforeEach(function () {
     configureSolver();
     $this->setup = companyReadyToSchedule(3);
@@ -47,6 +57,9 @@ it('follows the contract the Java service reads (fixtures/solver/solve-request.e
     $employee = $this->setup['employees'][1];
     $employee->availabilities()->create(['weekday' => 1, 'start_minute' => 420, 'end_minute' => 720, 'kind' => AvailabilityKind::Unavailable]);
     $employee->availabilities()->create(['weekday' => 3, 'start_minute' => 720, 'end_minute' => 1140, 'kind' => AvailabilityKind::Preferred]);
+    $first = $this->setup['employees'][0];
+    lastSundayShift($this->setup['unit'], $first, 1320);
+    Shift::query()->create(['schedule_id' => $this->schedule->id, 'employee_id' => $first->id, 'date' => '2026-12-16', 'start_minute' => 480, 'end_minute' => 1020, 'break_minutes' => 60, 'source' => 'manual', 'pinned' => true]);
 
     $problem = app(SolverProblem::class)->build($this->schedule, $this->run, app(CurrentRuleSet::class)->for($this->setup['company']->id));
     $fixture = json_decode((string) file_get_contents(base_path('../fixtures/solver/solve-request.example.json')), true);
@@ -97,4 +110,16 @@ it('leaves inactive employees and other units out', function () {
         $this->setup['employees'][0]->id,
         $this->setup['employees'][1]->id,
     ]);
+});
+
+it('sends the adjusted shifts as pinned and when each person left last Sunday', function () {
+    [$ana, $bia, $caio] = $this->setup['employees']->all();
+    lastSundayShift($this->setup['unit'], $bia, 1320);
+    Shift::query()->create(['schedule_id' => $this->schedule->id, 'employee_id' => $ana->id, 'date' => '2026-12-15', 'start_minute' => 600, 'end_minute' => 1140, 'break_minutes' => 60, 'source' => 'manual', 'pinned' => true]);
+    Shift::query()->create(['schedule_id' => $this->schedule->id, 'employee_id' => $caio->id, 'date' => '2026-12-15', 'start_minute' => 420, 'end_minute' => 960, 'break_minutes' => 60, 'source' => 'solver', 'pinned' => false]);
+
+    $problem = app(SolverProblem::class)->build($this->schedule, $this->run, app(CurrentRuleSet::class)->for($this->setup['company']->id));
+
+    expect($problem['pinned'])->toBe([['employeeId' => $ana->id, 'weekday' => 2, 'start' => 600, 'end' => 1140, 'breakMinutes' => 60]])
+        ->and(array_column($problem['employees'], 'previousSundayEnd', 'id'))->toBe([$ana->id => null, $bia->id => 1320, $caio->id => null]);
 });

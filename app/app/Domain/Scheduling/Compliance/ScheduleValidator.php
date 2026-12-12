@@ -11,7 +11,8 @@ use InvalidArgumentException;
  * A conta é a mesma do serviço de escalas (HardRuleChecker.java e as restrições do
  * Timefold). Os casos em fixtures/rules são conferidos pelos dois lados no CI.
  *
- * Ainda não olha a semana anterior (o descanso de domingo para segunda entra na F4-E4).
+ * A semana anterior entra pelo horário de saída no domingo (StaffMember::previousSundayEnd),
+ * para o descanso de domingo para segunda.
  */
 final class ScheduleValidator
 {
@@ -24,8 +25,9 @@ final class ScheduleValidator
      * @param  list<StaffMember>  $staff
      * @param  list<Demand>  $demands
      * @param  list<PlannedShift>  $shifts  no máximo um turno por pessoa por dia
+     * @param  bool  $withGaps  false pula o cálculo de cobertura (checagens rápidas, ex.: ao arrastar)
      */
-    public function validate(WeekRules $rules, array $staff, array $demands, array $shifts): ComplianceReport
+    public function validate(WeekRules $rules, array $staff, array $demands, array $shifts, bool $withGaps = true): ComplianceReport
     {
         $members = [];
         foreach ($staff as $member) {
@@ -54,6 +56,18 @@ final class ScheduleValidator
                 $outside = $member->minutesOutsidePreferred($shift);
                 if ($outside > 0) {
                     $warnings[] = new Finding(ComplianceRule::OutsidePreferredHours, $shift->employeeId, $shift->weekday, $outside);
+                }
+            }
+
+            if ($member?->previousSundayEnd !== null && $shift->weekday === 1) {
+                $rest = self::DAY_MINUTES - $member->previousSundayEnd + $shift->start;
+                if ($rest < $rules->interShiftRestMinutes) {
+                    $violations[] = new Finding(ComplianceRule::RestAfterPreviousWeek, $shift->employeeId, 1, $rules->interShiftRestMinutes - $rest, [
+                        'previousEnd' => $member->previousSundayEnd,
+                        'nextStart' => $shift->start,
+                        'rest' => $rest,
+                        'limit' => $rules->interShiftRestMinutes,
+                    ]);
                 }
             }
 
@@ -111,7 +125,7 @@ final class ScheduleValidator
         return new ComplianceReport(
             $this->sorted($violations),
             $this->sorted($warnings),
-            $this->gaps($members, $demands, $shifts),
+            $withGaps ? $this->gaps($members, $demands, $shifts) : [],
         );
     }
 
