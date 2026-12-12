@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /units
+
+# Ajuste o domínio no lançamento.
+Sitemap: http://localhost:8000/sitemap.xml

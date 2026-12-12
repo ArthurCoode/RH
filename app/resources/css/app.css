@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    /* ── Marca RH na Mão ─────────────────────────────────────────
+       Conceito: ferramenta de balcão — prática, confiável, papel e tinta.
+       Contraste: branco sobre forest-700 = 7,6:1; ink sobre cta = 9,4:1 (AA ok). */
+    --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-forest-50: #eef7f3;
+    --color-forest-100: #d9eee5;
+    --color-forest-200: #b3dccb;
+    --color-forest-500: #23866f;
+    --color-forest-600: #17705e;
+    --color-forest-700: #0f5c4d;
+    --color-forest-800: #0c4a3e;
+    --color-forest-900: #0a3f35;
+
+    --color-cta: #f2a541;
+    --color-cta-hover: #e8932a;
+
+    --color-paper: #faf8f4;
+    --color-surface: #ffffff;
+    --color-ink: #1c2321;
+    --color-ink-muted: #5b6763;
+    --color-line: #e4dfd6;
+
+    --color-success: #2e7d4f;
+    --color-success-soft: #e6f2ea;
+    --color-warning: #b7791f;
+    --color-warning-soft: #fbf1e1;
+    --color-danger: #c2410c;
+    --color-danger-soft: #fbeae3;
+    --color-info: #2563eb;
+
+    /* Flux usa o "accent" em botões primários, foco e links. */
+    --color-accent: var(--color-forest-700);
+    --color-accent-content: var(--color-forest-700);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-neutral-800);
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* ── Movimento ─────────────────────────────────────────────────
+   Só transform e opacity (não causam reflow). Desligado com prefers-reduced-motion. */
+@keyframes rh-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.rh-rise {
+    animation: rh-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rh-press {
+    transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rh-press:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rh-rise {
+        animation: none;
+    }
+
+    .rh-press,
+    .rh-press:active {
+        transition: none;
+        transform: none;
+    }
+}
+
