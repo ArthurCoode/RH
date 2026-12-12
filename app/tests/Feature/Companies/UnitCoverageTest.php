@@ -71,8 +71,10 @@ it('shows live how many people the 5x2 needs against the active team', function 
         ->set('opensAt', '08:00')
         ->set('closesAt', '18:00')
         ->set('peopleAtOnce', '3')
-        ->assertSee('Você precisa de pelo menos')
+        ->assertSee('Para ter 3 pessoas na loja ao mesmo tempo, a equipe precisa de pelo menos')
         ->assertSeeHtml('>5</strong>')
+        ->assertSee('A loja aberta soma 180 h de trabalho por semana')
+        ->assertSee('Esse número não precisa mudar.')
         ->assertSee('2 pessoas ativas cadastradas')
         ->assertSee('Faltam 3 pessoas');
 });
@@ -115,15 +117,16 @@ it('lets employees see but not change the coverage', function () {
         ->assertForbidden();
 });
 
-it('explains why the team is bigger than the people at once, live', function () {
+it('keeps people at once and team size apart, live', function () {
     Livewire::test(Coverage::class, ['unit' => $this->unit])
         ->set('openDays', [1, 2, 3, 4, 5, 6])
         ->set('opensAt', '07:00')
         ->set('closesAt', '19:00')
         ->set('peopleAtOnce', '3')
         ->assertSee('Não é o total da equipe.')
-        ->assertSee('Com 3 ao mesmo tempo, das 07:00 às 19:00, 6 dias por semana, a equipe precisa de pelo menos 6 pessoas')
-        ->assertSee('folga 2 dias');
+        ->assertSee('Tamanho da equipe')
+        ->assertSee('Para ter 3 pessoas na loja ao mesmo tempo, a equipe precisa de pelo menos')
+        ->assertSeeHtml('>6</strong>');
 });
 
 it('warns when the number looks like the whole team instead of people at once', function () {

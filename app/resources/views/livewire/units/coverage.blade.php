@@ -86,8 +86,8 @@
         <aside class="space-y-4 lg:sticky lg:top-6 lg:col-span-4" aria-labelledby="conta-titulo">
             <div class="overflow-hidden rounded-2xl border border-line bg-surface transition-opacity" wire:loading.class="opacity-70">
                 <div class="bg-forest-700 px-5 py-4 text-white">
-                    <h2 id="conta-titulo" class="font-display text-lg font-bold">Pessoas necessárias</h2>
-                    <p class="text-sm text-forest-100">Na escala 5x2, com no máximo {{ $dailyLimit }} por dia</p>
+                    <h2 id="conta-titulo" class="font-display text-lg font-bold">Tamanho da equipe</h2>
+                    <p class="text-sm text-forest-100">Quantas pessoas você precisa ter contratadas, na escala 5x2</p>
                 </div>
 
                 <div class="space-y-4 p-5" aria-live="polite">
@@ -95,9 +95,18 @@
                         <p class="rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-ink" role="alert">{{ $summary['error'] }}</p>
                     @else
                         <p class="text-ink">
-                            Você precisa de pelo menos
+                            @if ($summary['atOnce'] !== null)
+                                Para ter {{ $summary['atOnce'] }} {{ $summary['atOnce'] === 1 ? 'pessoa' : 'pessoas' }} na loja ao mesmo tempo, a equipe precisa de pelo menos
+                            @else
+                                Para cobrir este horário, a equipe precisa de pelo menos
+                            @endif
                             <strong class="font-display text-3xl font-extrabold text-forest-800">{{ $required }}</strong>
                             {{ $required === 1 ? 'pessoa' : 'pessoas' }}.
+                        </p>
+                        <p class="text-sm text-ink-muted">
+                            A loja aberta soma {{ \App\Support\BrazilianFormat::duration($summary['weeklyMinutes']) }} de trabalho por semana.
+                            Cada pessoa faz no máximo {{ \App\Support\BrazilianFormat::duration($summary['weeklyMax']) }} ({{ $dailyLimit }} por dia, {{ $summary['workDays'] }} dias) e folga {{ 7 - $summary['workDays'] }}.
+                            Por isso a equipe é maior que o número de pessoas ao mesmo tempo. Esse número não precisa mudar.
                         </p>
                         <p class="text-sm text-ink-muted">
                             {{ $registered === 0 ? 'Nenhuma pessoa ativa cadastrada' : trans_choice(':count pessoa ativa cadastrada|:count pessoas ativas cadastradas', $registered, ['count' => $registered]) }} nesta unidade.

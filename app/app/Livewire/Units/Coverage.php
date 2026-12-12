@@ -51,17 +51,22 @@ class Coverage extends Component
     }
 
     /**
-     * @return array{required: int|null, registered: int, error: string|null, skills: list<array{name: string, people: int, available: int}>}
+     * @return array{required: int|null, registered: int, error: string|null, skills: list<array{name: string, people: int, available: int}>, weeklyMinutes: int, weeklyMax: int, workDays: int, atOnce: int|null}
      */
     #[Computed]
     public function summary(): array
     {
         $registered = Employee::query()->active()->where('unit_id', $this->unit->id)->count();
 
+        $parameters = app(CurrentRuleSet::class)->for($this->unit->company_id)->parameters();
+        $weeklyMinutes = 0;
+        $atOnce = null;
+
         try {
             $bands = $this->coverageBands();
-            $ruleSet = app(CurrentRuleSet::class)->for($this->unit->company_id);
-            $required = (new DiagnosticCalculator)->requiredEmployees($bands, $ruleSet->parameters());
+            $required = (new DiagnosticCalculator)->requiredEmployees($bands, $parameters);
+            $weeklyMinutes = array_sum(array_map(fn ($band) => $band->personMinutes(), $bands));
+            $atOnce = $this->mode === self::MODE_SIMPLE && $bands !== [] ? $bands[0]->minPeople : null;
             $error = null;
         } catch (InvalidDiagnosticInput $e) {
             $required = null;
@@ -84,7 +89,16 @@ class Coverage extends Component
             ];
         }
 
-        return ['required' => $required, 'registered' => $registered, 'error' => $error, 'skills' => $skills];
+        return [
+            'required' => $required,
+            'registered' => $registered,
+            'error' => $error,
+            'skills' => $skills,
+            'weeklyMinutes' => $weeklyMinutes,
+            'weeklyMax' => $parameters->weeklyMaxMinutes,
+            'workDays' => $parameters->workDaysPerWeek,
+            'atOnce' => $atOnce,
+        ];
     }
 
     /**
@@ -164,7 +178,8 @@ class Coverage extends Component
         return view('livewire.units.coverage', [
             'weekdays' => Weekday::cases(),
             'dailyLimit' => BrazilianFormat::duration($parameters->dailyNormalMaxMinutes),
-            'peopleHelp' => $this->peopleAtOnceHelp($parameters, $team),
+            // A explicação da conta fica no cartão "Tamanho da equipe"; aqui, só o aviso.
+            'peopleHelp' => ['explanation' => null, 'warning' => $this->peopleAtOnceHelp($parameters, $team)['warning']],
         ]);
     }
 
