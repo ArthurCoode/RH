@@ -6,6 +6,13 @@ use App\Domain\Diagnostics\Weekday;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Employees\Models\Skill;
 use App\Domain\Rules\Models\RuleSet;
+use App\Domain\Scheduling\Compliance\ComplianceMessages;
+use App\Domain\Scheduling\Compliance\ComplianceReport;
+use App\Domain\Scheduling\Compliance\CoverageGap;
+use App\Domain\Scheduling\Compliance\Finding;
+use App\Domain\Scheduling\Compliance\ScheduleValidator;
+use App\Domain\Scheduling\Compliance\UnitInputs;
+use App\Domain\Scheduling\Compliance\WeekRules;
 use App\Domain\Scheduling\Models\Schedule;
 use App\Domain\Scheduling\Models\ScheduleRun;
 use App\Domain\Scheduling\Models\Shift;
@@ -17,6 +24,9 @@ use Carbon\CarbonImmutable;
  * Monta a grade da tela (pessoas × dias) a partir de:
  * - a solução parcial do run em andamento (a grade se montando ao vivo), ou
  * - os turnos gravados da escala, quando nada está rodando.
+ *
+ * Com os turnos gravados, as pendências vêm do validador em PHP (ScheduleValidator),
+ * com nome e motivo; durante a geração, vêm do serviço de escalas.
  *
  * Fica fora do componente Livewire para ser testada sem tela.
  */
@@ -36,6 +46,7 @@ final class ScheduleBoard
         private readonly array $openWeekdays,
         private readonly int $unitId,
         private readonly RuleSet $ruleSet,
+        private readonly ?ComplianceReport $report,
     ) {}
 
     /**
@@ -46,17 +57,22 @@ final class ScheduleBoard
     public static function for(CarbonImmutable $weekStart, int $unitId, ?Schedule $schedule, ?ScheduleRun $latestRun, ?ScheduleRun $lastDoneRun, array $openWeekdays, RuleSet $ruleSet): self
     {
         $live = $latestRun !== null && $latestRun->isActive() && $latestRun->progress_count > 0;
-        $source = $live ? $latestRun : $lastDoneRun;
 
-        return new self(
-            $weekStart,
-            $live ? $latestRun->assignments() : self::storedAssignments($schedule),
-            $source?->gaps() ?? [],
-            $source?->hardViolations() ?? [],
-            $openWeekdays,
-            $unitId,
-            $ruleSet,
-        );
+        if ($live) {
+            return new self($weekStart, $latestRun->assignments(), $latestRun->gaps(), $latestRun->hardViolations(), $openWeekdays, $unitId, $ruleSet, null);
+        }
+
+        $assignments = self::storedAssignments($schedule);
+        $report = $schedule !== null && $assignments !== []
+            ? (new ScheduleValidator)->validate(
+                WeekRules::fromRuleSet($ruleSet),
+                UnitInputs::staff($unitId),
+                UnitInputs::demands($unitId),
+                UnitInputs::shifts($schedule),
+            )
+            : null;
+
+        return new self($weekStart, $assignments, $lastDoneRun?->gaps() ?? [], $lastDoneRun?->hardViolations() ?? [], $openWeekdays, $unitId, $ruleSet, $report);
     }
 
     /**
@@ -98,7 +114,7 @@ final class ScheduleBoard
                 'short' => mb_substr($weekday->label(), 0, 3),
                 'date' => $this->weekStart->addDays($weekday->value - 1)->format('d/m'),
                 'open' => in_array($weekday->value, $this->openWeekdays, true),
-                'gaps' => count(array_filter($this->gaps, fn (array $gap) => $gap['weekday'] === $weekday->value)),
+                'gaps' => count(array_filter($this->coverageGaps(), fn (CoverageGap $gap) => $gap->weekday === $weekday->value)),
             ];
         }
 
@@ -108,7 +124,7 @@ final class ScheduleBoard
     /**
      * Uma linha por pessoa ativa da unidade (e por quem tem turno, mesmo se desativado depois).
      *
-     * @return list<array{id: int, name: string, role: string|null, cells: array<int, array{time: string, detail: string, key: string}|null>, week: string, overtime: string|null, daysOff: int}>
+     * @return list<array{id: int, name: string, role: string|null, cells: array<int, array{time: string, detail: string, key: string, alert: bool}|null>, week: string, overtime: string|null, daysOff: int, weekAlert: bool}>
      */
     public function rows(): array
     {
@@ -146,6 +162,7 @@ final class ScheduleBoard
                     'detail' => BrazilianFormat::duration($assignment['workMinutes'])
                         .($assignment['breakMinutes'] > 0 ? ' · intervalo '.BrazilianFormat::duration($assignment['breakMinutes']) : ''),
                     'key' => $assignment['start'].'-'.$assignment['end'],
+                    'alert' => $this->report !== null && $this->report->violationsFor($employee->id, $weekday->value) !== [],
                 ];
             }
 
@@ -160,6 +177,10 @@ final class ScheduleBoard
                 'week' => BrazilianFormat::duration($weekMinutes),
                 'overtime' => $overtime > 0 ? BrazilianFormat::duration($overtime) : null,
                 'daysOff' => 7 - count(array_filter($cells)),
+                'weekAlert' => $this->report !== null && array_filter(
+                    $this->report->violationsFor($employee->id),
+                    fn (Finding $finding) => $finding->weekday === null,
+                ) !== [],
             ];
         }
 
@@ -171,28 +192,59 @@ final class ScheduleBoard
      */
     public function gapMessages(): array
     {
+        $gaps = $this->coverageGaps();
         $skillNames = Skill::query()
-            ->whereIn('id', array_filter(array_column($this->gaps, 'skillId')))
-            ->pluck('name', 'id');
+            ->whereIn('id', array_filter(array_map(fn (CoverageGap $gap) => $gap->skillId, $gaps)))
+            ->pluck('name', 'id')
+            ->all();
 
-        return array_map(function (array $gap) use ($skillNames): string {
-            $who = $gap['missing'] === 1 ? '1 pessoa' : "{$gap['missing']} pessoas";
-            $skill = $gap['skillId'] !== null ? ' com '.($skillNames[$gap['skillId']] ?? 'a competência exigida') : '';
+        $messages = new ComplianceMessages([], $skillNames);
 
-            return Weekday::from($gap['weekday'])->label().', das '
-                .BrazilianFormat::minutesToTime($gap['start']).' às '.BrazilianFormat::minutesToTime($gap['end'])
-                .": faltou {$who}{$skill}.";
-        }, $this->gaps);
+        return array_map(fn (CoverageGap $gap) => $messages->gap($gap), $gaps);
     }
 
     /**
+     * Com a escala gravada: uma frase por regra quebrada, com nome e motivo.
+     * Durante a geração: a contagem por regra que o serviço mandou.
+     *
      * @return list<string>
      */
     public function violationMessages(): array
     {
+        if ($this->report === null) {
+            return array_map(
+                fn (array $violation) => ConstraintLabels::for($violation['constraint']).' ('.$violation['count'].')',
+                $this->violations,
+            );
+        }
+
+        $names = Employee::query()
+            ->whereIn('id', array_unique(array_map(fn (Finding $finding) => $finding->employeeId, $this->report->violations)))
+            ->pluck('name', 'id')
+            ->all();
+
+        $messages = new ComplianceMessages($names);
+
+        return array_map(fn (Finding $finding) => $messages->finding($finding), $this->report->violations);
+    }
+
+    public function report(): ?ComplianceReport
+    {
+        return $this->report;
+    }
+
+    /**
+     * @return list<CoverageGap>
+     */
+    private function coverageGaps(): array
+    {
+        if ($this->report !== null) {
+            return $this->report->gaps;
+        }
+
         return array_map(
-            fn (array $violation) => ConstraintLabels::for($violation['constraint']).' ('.$violation['count'].')',
-            $this->violations,
+            fn (array $gap) => new CoverageGap($gap['weekday'], $gap['start'], $gap['end'], $gap['skillId'], $gap['missing']),
+            $this->gaps,
         );
     }
 }

@@ -182,12 +182,14 @@ it('accepts a real callback produced by the Java service (fixtures/solver/callba
     $this->actingAs($this->setup['owner'])
         ->get(route('schedules.show', ['unit' => $this->setup['unit'], 'semana' => '2026-12-14']))
         ->assertOk()
-        ->assertSee('Escala pronta: regras obrigatórias respeitadas e cobertura completa.')
+        // As pendências da escala gravada vêm do validador em PHP, contra a cobertura desta
+        // unidade (o exemplo foi gerado para outra cobertura): aqui só importa ter gravado.
+        ->assertSee('Escala montada')
         ->assertSee('Gerar de novo')
         ->assertSee('Folga');
 });
 
-it('lists where coverage is missing in plain words', function () {
+it('lists where coverage is missing in plain words, checked again in PHP', function () {
     postSolverCallback($this->run->public_id, solverResult($this->run->public_id, 'done', [
         ['employeeId' => $this->ana->id, 'weekday' => 1, 'start' => 420, 'end' => 960, 'breakMinutes' => 60, 'workMinutes' => 480],
     ], [
@@ -198,7 +200,10 @@ it('lists where coverage is missing in plain words', function () {
     $this->actingAs($this->setup['owner'])
         ->get(route('schedules.show', ['unit' => $this->setup['unit'], 'semana' => '2026-12-14']))
         ->assertSee('Onde faltou gente')
-        ->assertSee('Terça, das 17:00 às 19:00: faltou 1 pessoa.');
+        // Só a Ana trabalha, na segunda das 07:00 às 16:00; a unidade pede 2 pessoas das 07:00 às 19:00.
+        ->assertSee('Segunda, das 07:00 às 16:00: faltou 1 pessoa.')
+        ->assertSee('Segunda, das 16:00 às 19:00: faltou 2 pessoas.')
+        ->assertSee('Terça, das 07:00 às 19:00: faltou 2 pessoas.');
 });
 
 it('completes the last onboarding step once the first schedule exists', function () {

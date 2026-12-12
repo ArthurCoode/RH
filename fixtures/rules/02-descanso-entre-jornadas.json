@@ -1,0 +1,18 @@
+{
+  "description": "Fecha a loja na segunda (13:00-22:00) e abre na terça (07:00-15:00): 9 h de descanso, faltam 2 h para as 11 h.",
+  "rules": {"weeklyMaxMinutes": 2520, "dailyNormalMaxMinutes": 504, "dailyOvertimeMaxMinutes": 120, "workDaysPerWeek": 5, "interShiftRestMinutes": 660, "breaks": [{"aboveMinutes": 360, "breakMinutes": 60}, {"aboveMinutes": 240, "breakMinutes": 15}]},
+  "employees": [{"id": 1, "contractWeeklyMinutes": 2520, "skillIds": [], "unavailable": [], "preferred": []}],
+  "demands": [
+    {"weekday": 1, "start": 780, "end": 1320, "skillId": null, "minPeople": 1},
+    {"weekday": 2, "start": 420, "end": 900, "skillId": null, "minPeople": 1}
+  ],
+  "shifts": [
+    {"employeeId": 1, "weekday": 1, "start": 780, "end": 1320, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 2, "start": 420, "end": 900, "breakMinutes": 60}
+  ],
+  "expected": {
+    "violations": [{"constraint": "rest-between-shifts", "employeeId": 1, "weekday": 2, "amount": 120}],
+    "warnings": [{"constraint": "unused-contract-hours", "employeeId": 1, "weekday": null, "amount": 1620}],
+    "gaps": []
+  }
+}

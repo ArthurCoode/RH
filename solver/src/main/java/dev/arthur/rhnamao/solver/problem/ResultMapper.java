@@ -46,7 +46,7 @@ public final class ResultMapper {
                 .toList();
     }
 
-    static List<SolveResult.Gap> gaps(WeekSchedule schedule) {
+    public static List<SolveResult.Gap> gaps(WeekSchedule schedule) {
         Map<Integer, List<EmployeeDay>> workingByDay = schedule.getDays().stream()
                 .filter(EmployeeDay::isWorking)
                 .collect(Collectors.groupingBy(EmployeeDay::getWeekday));

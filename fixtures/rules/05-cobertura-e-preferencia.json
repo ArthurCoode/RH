@@ -1,0 +1,25 @@
+{
+  "description": "Quinta: 2 pessoas das 08:00 às 14:00 e 1 caixa das 08:00 às 12:00. A pessoa 2 só chega às 09:00 (falta 1 pessoa das 08:00 às 09:00). A pessoa 1 prefere 08:00-12:00 e fica até 14:00 (2 h fora da preferência).",
+  "rules": {"weeklyMaxMinutes": 2520, "dailyNormalMaxMinutes": 504, "dailyOvertimeMaxMinutes": 120, "workDaysPerWeek": 5, "interShiftRestMinutes": 660, "breaks": [{"aboveMinutes": 360, "breakMinutes": 60}, {"aboveMinutes": 240, "breakMinutes": 15}]},
+  "employees": [
+    {"id": 1, "contractWeeklyMinutes": 1320, "skillIds": [10], "unavailable": [], "preferred": [{"weekday": 4, "start": 480, "end": 720}]},
+    {"id": 2, "contractWeeklyMinutes": 2520, "skillIds": [], "unavailable": [], "preferred": []}
+  ],
+  "demands": [
+    {"weekday": 4, "start": 480, "end": 720, "skillId": 10, "minPeople": 1},
+    {"weekday": 4, "start": 480, "end": 840, "skillId": null, "minPeople": 2}
+  ],
+  "shifts": [
+    {"employeeId": 1, "weekday": 4, "start": 480, "end": 840, "breakMinutes": 15},
+    {"employeeId": 2, "weekday": 4, "start": 540, "end": 840, "breakMinutes": 15}
+  ],
+  "expected": {
+    "violations": [],
+    "warnings": [
+      {"constraint": "outside-preferred-hours", "employeeId": 1, "weekday": 4, "amount": 120},
+      {"constraint": "unused-contract-hours", "employeeId": 1, "weekday": null, "amount": 975},
+      {"constraint": "unused-contract-hours", "employeeId": 2, "weekday": null, "amount": 2235}
+    ],
+    "gaps": [{"weekday": 4, "start": 480, "end": 540, "skillId": null, "missing": 1}]
+  }
+}

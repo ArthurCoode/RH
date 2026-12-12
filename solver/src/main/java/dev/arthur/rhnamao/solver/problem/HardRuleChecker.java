@@ -16,8 +16,9 @@ import java.util.stream.Collectors;
  *
  * Por que não usar a análise de pontuação do Timefold: na versão 2.x ela faz parte da
  * edição comercial. Esta checagem é simples e espelha as restrições hard; o teste
- * HardRuleCheckerTest garante que os dois concordam. Na Fase 4 o validador em PHP
- * segue a mesma lógica para avisar na hora, durante a edição manual.
+ * HardRuleCheckerTest garante que os dois concordam. O validador em PHP
+ * (ScheduleValidator.php) faz a mesma conta; os casos de fixtures/rules são
+ * conferidos pelos dois lados (SharedRuleCasesTest).
  */
 public final class HardRuleChecker {
 

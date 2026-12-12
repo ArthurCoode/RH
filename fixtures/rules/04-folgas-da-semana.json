@@ -1,0 +1,26 @@
+{
+  "description": "Seis dias de 8 h (segunda a sábado): uma folga a menos que a 5x2 e 6 h acima das 42 h.",
+  "rules": {"weeklyMaxMinutes": 2520, "dailyNormalMaxMinutes": 504, "dailyOvertimeMaxMinutes": 120, "workDaysPerWeek": 5, "interShiftRestMinutes": 660, "breaks": [{"aboveMinutes": 360, "breakMinutes": 60}, {"aboveMinutes": 240, "breakMinutes": 15}]},
+  "employees": [{"id": 1, "contractWeeklyMinutes": 2520, "skillIds": [], "unavailable": [], "preferred": []}],
+  "demands": [
+    {"weekday": 1, "start": 480, "end": 1020, "skillId": null, "minPeople": 1},
+    {"weekday": 2, "start": 480, "end": 1020, "skillId": null, "minPeople": 1},
+    {"weekday": 3, "start": 480, "end": 1020, "skillId": null, "minPeople": 1},
+    {"weekday": 4, "start": 480, "end": 1020, "skillId": null, "minPeople": 1},
+    {"weekday": 5, "start": 480, "end": 1020, "skillId": null, "minPeople": 1},
+    {"weekday": 6, "start": 480, "end": 1020, "skillId": null, "minPeople": 1}
+  ],
+  "shifts": [
+    {"employeeId": 1, "weekday": 1, "start": 480, "end": 1020, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 2, "start": 480, "end": 1020, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 3, "start": 480, "end": 1020, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 4, "start": 480, "end": 1020, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 5, "start": 480, "end": 1020, "breakMinutes": 60},
+    {"employeeId": 1, "weekday": 6, "start": 480, "end": 1020, "breakMinutes": 60}
+  ],
+  "expected": {
+    "violations": [{"constraint": "weekly-rest-days", "employeeId": 1, "weekday": null, "amount": 1}],
+    "warnings": [{"constraint": "weekly-overtime", "employeeId": 1, "weekday": null, "amount": 360}],
+    "gaps": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Quarta: a pessoa 1 trabalha até 20:00 mas não pode depois das 18:00 (2 h em conflito). A pessoa 2 faz 12 h de trabalho, 1 h 36 min acima do máximo de 10 h 24 min.",
+  "rules": {"weeklyMaxMinutes": 2520, "dailyNormalMaxMinutes": 504, "dailyOvertimeMaxMinutes": 120, "workDaysPerWeek": 5, "interShiftRestMinutes": 660, "breaks": [{"aboveMinutes": 360, "breakMinutes": 60}, {"aboveMinutes": 240, "breakMinutes": 15}]},
+  "employees": [
+    {"id": 1, "contractWeeklyMinutes": 2520, "skillIds": [], "unavailable": [{"weekday": 3, "start": 1080, "end": 1320}], "preferred": []},
+    {"id": 2, "contractWeeklyMinutes": 2520, "skillIds": [], "unavailable": [], "preferred": []}
+  ],
+  "demands": [{"weekday": 3, "start": 480, "end": 1200, "skillId": null, "minPeople": 1}],
+  "shifts": [
+    {"employeeId": 1, "weekday": 3, "start": 600, "end": 1200, "breakMinutes": 60},
+    {"employeeId": 2, "weekday": 3, "start": 480, "end": 1260, "breakMinutes": 60}
+  ],
+  "expected": {
+    "violations": [
+      {"constraint": "unavailable", "employeeId": 1, "weekday": 3, "amount": 120},
+      {"constraint": "daily-maximum", "employeeId": 2, "weekday": 3, "amount": 96}
+    ],
+    "warnings": [
+      {"constraint": "daily-overtime", "employeeId": 1, "weekday": 3, "amount": 36},
+      {"constraint": "daily-overtime", "employeeId": 2, "weekday": 3, "amount": 216},
+      {"constraint": "unused-contract-hours", "employeeId": 1, "weekday": null, "amount": 1980},
+      {"constraint": "unused-contract-hours", "employeeId": 2, "weekday": null, "amount": 1800}
+    ],
+    "gaps": []
+  }
+}

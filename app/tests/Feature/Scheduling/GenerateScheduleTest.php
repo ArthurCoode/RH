@@ -6,6 +6,7 @@ use App\Domain\Rules\PublishDefaultRuleSet;
 use App\Domain\Scheduling\Enums\RunStatus;
 use App\Domain\Scheduling\Models\Schedule;
 use App\Domain\Scheduling\Models\ScheduleRun;
+use App\Domain\Scheduling\Models\Shift;
 use App\Domain\Scheduling\Solver\SolverSignature;
 use App\Livewire\Schedules\Show;
 use App\Livewire\Tutorial;
@@ -153,4 +154,21 @@ it('says the address is wrong when another program answers 404', function () {
     Livewire::test(Show::class, ['unit' => $this->setup['unit']])
         ->call('generate')
         ->assertSee('não é o do serviço de escalas. Confira SOLVER_URL.');
+});
+
+it('checks the stored schedule in PHP and explains each broken rule by name', function () {
+    app(PublishDefaultRuleSet::class)->handle();
+    $ana = $this->setup['employees'][0];
+    $ana->update(['name' => 'Ana']);
+    $schedule = Schedule::query()->create(['unit_id' => $this->setup['unit']->id, 'week_start' => '2026-12-14', 'status' => 'draft']);
+
+    // Fecha segunda (13:00-22:00) e abre terça (07:00-15:00): 9 h de descanso.
+    Shift::query()->create(['schedule_id' => $schedule->id, 'employee_id' => $ana->id, 'date' => '2026-12-14', 'start_minute' => 780, 'end_minute' => 1320, 'break_minutes' => 60, 'source' => 'manual']);
+    Shift::query()->create(['schedule_id' => $schedule->id, 'employee_id' => $ana->id, 'date' => '2026-12-15', 'start_minute' => 420, 'end_minute' => 900, 'break_minutes' => 60, 'source' => 'manual']);
+
+    Livewire::test(Show::class, ['unit' => $this->setup['unit']])
+        ->assertSee('Escala montada com pendências')
+        ->assertSee('Ana sai às 22:00 de segunda e entraria às 07:00 de terça: são 9 h de descanso, o mínimo é 11 h.')
+        ->assertSee('Quebra regra obrigatória:')
+        ->assertSee('Quarta, das 07:00 às 19:00: faltou 2 pessoas.');
 });

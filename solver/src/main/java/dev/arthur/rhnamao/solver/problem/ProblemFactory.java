@@ -61,7 +61,7 @@ public final class ProblemFactory {
         return new WeekSchedule(rules, employees, slots, days);
     }
 
-    static List<CoverageSlot> slots(List<SolveRequest.DemandInput> demands) {
+    public static List<CoverageSlot> slots(List<SolveRequest.DemandInput> demands) {
         Map<String, CoverageSlot> byId = new LinkedHashMap<>();
 
         for (var demand : demands) {

@@ -2,11 +2,11 @@
 
 namespace App\Domain\Scheduling\Solver;
 
-use App\Domain\Coverage\Models\CoverageNeed;
-use App\Domain\Employees\Enums\AvailabilityKind;
-use App\Domain\Employees\Models\Availability;
-use App\Domain\Employees\Models\Employee;
 use App\Domain\Rules\Models\RuleSet;
+use App\Domain\Scheduling\Compliance\Demand;
+use App\Domain\Scheduling\Compliance\StaffMember;
+use App\Domain\Scheduling\Compliance\TimeWindow;
+use App\Domain\Scheduling\Compliance\UnitInputs;
 use App\Domain\Scheduling\Models\Schedule;
 use App\Domain\Scheduling\Models\ScheduleRun;
 
@@ -93,34 +93,15 @@ final class SolverProblem
      */
     private function employees(Schedule $schedule): array
     {
-        $employees = Employee::query()
-            ->active()
-            ->where('unit_id', $schedule->unit_id)
-            ->with(['skills:id', 'availabilities'])
-            ->orderBy('id')
-            ->get();
+        $window = fn (TimeWindow $window) => ['weekday' => $window->weekday, 'start' => $window->start, 'end' => $window->end];
 
-        return array_values(array_map(fn (Employee $employee) => [
-            'id' => $employee->id,
-            'contractWeeklyMinutes' => $employee->contract_weekly_minutes,
-            'skillIds' => array_values(array_map(fn ($skill) => (int) $skill->id, $employee->skills->all())),
-            'unavailable' => $this->windows($employee, AvailabilityKind::Unavailable),
-            'preferred' => $this->windows($employee, AvailabilityKind::Preferred),
-        ], $employees->all()));
-    }
-
-    /**
-     * @return list<array{weekday: int, start: int, end: int}>
-     */
-    private function windows(Employee $employee, AvailabilityKind $kind): array
-    {
-        $windows = $employee->availabilities->filter(fn (Availability $availability) => $availability->kind === $kind);
-
-        return array_values(array_map(fn (Availability $availability) => [
-            'weekday' => $availability->weekday->value,
-            'start' => $availability->start_minute,
-            'end' => $availability->end_minute,
-        ], $windows->all()));
+        return array_map(fn (StaffMember $member) => [
+            'id' => $member->id,
+            'contractWeeklyMinutes' => $member->contractWeeklyMinutes,
+            'skillIds' => $member->skillIds,
+            'unavailable' => array_map($window, $member->unavailable),
+            'preferred' => array_map($window, $member->preferred),
+        ], UnitInputs::staff($schedule->unit_id));
     }
 
     /**
@@ -128,19 +109,12 @@ final class SolverProblem
      */
     private function demands(Schedule $schedule): array
     {
-        $needs = CoverageNeed::query()
-            ->where('unit_id', $schedule->unit_id)
-            ->orderBy('weekday')
-            ->orderBy('start_minute')
-            ->orderBy('skill_id')
-            ->get();
-
-        return array_values(array_map(fn (CoverageNeed $need) => [
-            'weekday' => $need->weekday->value,
-            'start' => $need->start_minute,
-            'end' => $need->end_minute,
-            'skillId' => $need->skill_id,
-            'minPeople' => $need->min_people,
-        ], $needs->all()));
+        return array_map(fn (Demand $demand) => [
+            'weekday' => $demand->weekday,
+            'start' => $demand->start,
+            'end' => $demand->end,
+            'skillId' => $demand->skillId,
+            'minPeople' => $demand->minPeople,
+        ], UnitInputs::demands($schedule->unit_id));
     }
 }

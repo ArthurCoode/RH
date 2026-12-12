@@ -207,8 +207,18 @@
                                     @php $cell = $row['cells'][$day['weekday']]; @endphp
                                     <td class="px-1.5 py-2 text-center align-middle">
                                         @if ($cell)
-                                            <div wire:key="cell-{{ $row['id'] }}-{{ $day['weekday'] }}-{{ $cell['key'] }}" class="rh-rise rounded-lg bg-forest-50 px-2 py-1.5 ring-1 ring-forest-100">
-                                                <span class="block font-semibold tabular-nums text-forest-900">{{ $cell['time'] }}</span>
+                                            <div wire:key="cell-{{ $row['id'] }}-{{ $day['weekday'] }}-{{ $cell['key'] }}" @class([
+                                                'rh-rise rounded-lg px-2 py-1.5 ring-1',
+                                                'bg-forest-50 ring-forest-100' => ! $cell['alert'],
+                                                'bg-danger-soft ring-2 ring-danger/60' => $cell['alert'],
+                                            ])>
+                                                <span class="flex items-center justify-center gap-1 font-semibold tabular-nums text-forest-900">
+                                                    @if ($cell['alert'])
+                                                        <flux:icon.exclamation-triangle variant="micro" class="shrink-0 text-danger" />
+                                                        <span class="sr-only">Quebra regra obrigatória:</span>
+                                                    @endif
+                                                    {{ $cell['time'] }}
+                                                </span>
                                                 <span class="block text-xs text-ink-muted">{{ $cell['detail'] }}</span>
                                             </div>
                                         @elseif ($hasSchedule && $day['open'])
@@ -222,8 +232,11 @@
                                     <span class="block font-semibold text-ink">{{ $row['week'] }}</span>
                                     @if ($row['overtime'])
                                         <span class="block text-xs font-medium text-warning">+{{ $row['overtime'] }} extra</span>
-                                    @elseif ($hasSchedule)
-                                        <span class="block text-xs text-ink-muted">{{ $row['daysOff'] }} {{ $row['daysOff'] === 1 ? 'folga' : 'folgas' }}</span>
+                                    @endif
+                                    @if ($hasSchedule)
+                                        <span @class(['block text-xs', 'font-semibold text-danger' => $row['weekAlert'], 'text-ink-muted' => ! $row['weekAlert']])>
+                                            {{ $row['daysOff'] }} {{ $row['daysOff'] === 1 ? 'folga' : 'folgas' }}
+                                        </span>
                                     @endif
                                 </td>
                             </tr>
