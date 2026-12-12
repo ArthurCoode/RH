@@ -4,6 +4,7 @@ namespace App\Domain\Scheduling\Actions;
 
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Scheduling\Enums\RunStatus;
+use App\Domain\Scheduling\Enums\ScheduleStatus;
 use App\Domain\Scheduling\Enums\ShiftSource;
 use App\Domain\Scheduling\Models\ScheduleRun;
 use App\Domain\Scheduling\Models\Shift;
@@ -66,14 +67,23 @@ final class ApplySolverCallback
         $attributes = $this->scoreAndSnapshot($run, $payload);
         $schedule = $run->schedule;
 
-        // Re-gerar substitui os turnos do gerador; turnos travados (Fase 4) ficam.
+        // Gerar de novo substitui tudo, menos os ajustes travados: esses foram enviados
+        // ao serviço como fixos e voltam iguais, então ficam como estão.
         Shift::query()
             ->where('schedule_id', $schedule->id)
-            ->where('source', ShiftSource::Solver->value)
             ->where('pinned', false)
             ->delete();
 
+        $pinnedDays = [];
+        foreach (Shift::query()->where('schedule_id', $schedule->id)->get(['employee_id', 'date']) as $kept) {
+            $pinnedDays[$kept->employee_id.'-'.$kept->date->dayOfWeekIso] = true;
+        }
+
         foreach ($attributes['snapshot']['assignments'] as $assignment) {
+            if (isset($pinnedDays[$assignment['employeeId'].'-'.$assignment['weekday']])) {
+                continue;
+            }
+
             Shift::query()->create([
                 'schedule_id' => $schedule->id,
                 'employee_id' => $assignment['employeeId'],
@@ -90,6 +100,9 @@ final class ApplySolverCallback
             'status' => RunStatus::Done,
             'finished_at' => now(),
         ])->save();
+
+        // Turnos novos: a escala volta a ser rascunho (a versão publicada continua valendo).
+        $schedule->forceFill(['status' => ScheduleStatus::Draft])->save();
     }
 
     /**

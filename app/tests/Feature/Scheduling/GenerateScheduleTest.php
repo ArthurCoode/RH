@@ -169,6 +169,6 @@ it('checks the stored schedule in PHP and explains each broken rule by name', fu
     Livewire::test(Show::class, ['unit' => $this->setup['unit']])
         ->assertSee('Escala montada com pendências')
         ->assertSee('Ana sai às 22:00 de segunda e entraria às 07:00 de terça: são 9 h de descanso, o mínimo é 11 h.')
-        ->assertSee('Quebra regra obrigatória:')
+        ->assertSee('quebra regra obrigatória. Editar')
         ->assertSee('Quarta, das 07:00 às 19:00: faltou 2 pessoas.');
 });

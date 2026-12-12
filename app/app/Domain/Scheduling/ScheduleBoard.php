@@ -8,6 +8,7 @@ use App\Domain\Employees\Models\Skill;
 use App\Domain\Rules\Models\RuleSet;
 use App\Domain\Scheduling\Compliance\ComplianceMessages;
 use App\Domain\Scheduling\Compliance\ComplianceReport;
+use App\Domain\Scheduling\Compliance\ComplianceRule;
 use App\Domain\Scheduling\Compliance\CoverageGap;
 use App\Domain\Scheduling\Compliance\Finding;
 use App\Domain\Scheduling\Compliance\ScheduleValidator;
@@ -33,7 +34,7 @@ use Carbon\CarbonImmutable;
 final class ScheduleBoard
 {
     /**
-     * @param  list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int, workMinutes: int}>  $assignments
+     * @param  list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int, workMinutes: int, pinned?: bool}>  $assignments
      * @param  list<array{weekday: int, start: int, end: int, skillId: int|null, missing: int}>  $gaps
      * @param  list<array{constraint: string, count: int}>  $violations
      * @param  list<int>  $openWeekdays
@@ -66,7 +67,7 @@ final class ScheduleBoard
         $report = $schedule !== null && $assignments !== []
             ? (new ScheduleValidator)->validate(
                 WeekRules::fromRuleSet($ruleSet),
-                UnitInputs::staff($unitId),
+                UnitInputs::staff($unitId, $weekStart),
                 UnitInputs::demands($unitId),
                 UnitInputs::shifts($schedule),
             )
@@ -76,7 +77,7 @@ final class ScheduleBoard
     }
 
     /**
-     * @return list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int, workMinutes: int}>
+     * @return list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int, workMinutes: int, pinned: bool}>
      */
     private static function storedAssignments(?Schedule $schedule): array
     {
@@ -93,6 +94,7 @@ final class ScheduleBoard
             'end' => $shift->end_minute,
             'breakMinutes' => $shift->break_minutes,
             'workMinutes' => $shift->workMinutes(),
+            'pinned' => $shift->pinned,
         ], $shifts->all()));
     }
 
@@ -124,7 +126,7 @@ final class ScheduleBoard
     /**
      * Uma linha por pessoa ativa da unidade (e por quem tem turno, mesmo se desativado depois).
      *
-     * @return list<array{id: int, name: string, role: string|null, cells: array<int, array{time: string, detail: string, key: string, alert: bool}|null>, week: string, overtime: string|null, daysOff: int, weekAlert: bool}>
+     * @return list<array{id: int, name: string, role: string|null, cells: array<int, array{time: string, detail: string, key: string, alert: bool, pinned: bool, label: string}|null>, week: string, overtime: string|null, daysOff: int, weekAlert: bool}>
      */
     public function rows(): array
     {
@@ -163,6 +165,8 @@ final class ScheduleBoard
                         .($assignment['breakMinutes'] > 0 ? ' · intervalo '.BrazilianFormat::duration($assignment['breakMinutes']) : ''),
                     'key' => $assignment['start'].'-'.$assignment['end'],
                     'alert' => $this->report !== null && $this->report->violationsFor($employee->id, $weekday->value) !== [],
+                    'pinned' => $assignment['pinned'] ?? false,
+                    'label' => BrazilianFormat::minutesToTime($assignment['start']).' às '.BrazilianFormat::minutesToTime($assignment['end']),
                 ];
             }
 
@@ -231,6 +235,52 @@ final class ScheduleBoard
     public function report(): ?ComplianceReport
     {
         return $this->report;
+    }
+
+    public function pinnedCount(): int
+    {
+        return count(array_filter($this->assignments, fn (array $assignment) => $assignment['pinned'] ?? false));
+    }
+
+    /**
+     * Painel de conferência (F4-E5): três blocos, cada item com o alvo que ele destaca na
+     * grade ("cell-pessoa-dia", "row-pessoa" ou "day-dia"). Durante a geração, os itens
+     * vêm do serviço e não têm alvo.
+     *
+     * @return array{violations: list<array{message: string, target: string|null}>, gaps: list<array{message: string, target: string|null}>, warnings: list<array{message: string, target: string|null}>}
+     */
+    public function panel(): array
+    {
+        $gapMessages = $this->gapMessages();
+        $gaps = [];
+        foreach ($this->coverageGaps() as $index => $gap) {
+            $gaps[] = ['message' => $gapMessages[$index], 'target' => 'day-'.$gap->weekday];
+        }
+
+        if ($this->report === null) {
+            return [
+                'violations' => array_map(fn (string $message) => ['message' => $message, 'target' => null], $this->violationMessages()),
+                'gaps' => $gaps,
+                'warnings' => [],
+            ];
+        }
+
+        $warnings = array_values(array_filter(
+            $this->report->warnings,
+            fn (Finding $finding) => $finding->rule !== ComplianceRule::UnusedContractHours,
+        ));
+        $people = array_unique(array_map(fn (Finding $finding) => $finding->employeeId, array_merge($this->report->violations, $warnings)));
+        $messages = new ComplianceMessages(Employee::query()->whereIn('id', $people)->pluck('name', 'id')->all());
+        $item = fn (Finding $finding) => [
+            'message' => $messages->finding($finding),
+            'target' => $finding->weekday !== null ? 'cell-'.$finding->employeeId.'-'.$finding->weekday : 'row-'.$finding->employeeId,
+        ];
+
+        return [
+            'violations' => array_map($item, $this->report->violations),
+            'gaps' => $gaps,
+            'warnings' => array_map($item, $warnings),
+        ];
     }
 
     /**

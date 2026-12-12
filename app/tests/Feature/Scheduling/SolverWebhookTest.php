@@ -5,6 +5,7 @@ use App\Domain\Companies\Models\Unit;
 use App\Domain\Companies\Tenancy\CurrentCompany;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Scheduling\Enums\RunStatus;
+use App\Domain\Scheduling\Enums\ScheduleStatus;
 use App\Domain\Scheduling\Enums\ShiftSource;
 use App\Domain\Scheduling\Models\Schedule;
 use App\Domain\Scheduling\Models\Shift;
@@ -199,7 +200,7 @@ it('lists where coverage is missing in plain words, checked again in PHP', funct
     app(CurrentCompany::class)->set($this->setup['company']);
     $this->actingAs($this->setup['owner'])
         ->get(route('schedules.show', ['unit' => $this->setup['unit'], 'semana' => '2026-12-14']))
-        ->assertSee('Onde faltou gente')
+        ->assertSee('Onde falta gente')
         // Só a Ana trabalha, na segunda das 07:00 às 16:00; a unidade pede 2 pessoas das 07:00 às 19:00.
         ->assertSee('Segunda, das 07:00 às 16:00: faltou 1 pessoa.')
         ->assertSee('Segunda, das 16:00 às 19:00: faltou 2 pessoas.')
@@ -222,4 +223,25 @@ it('completes the last onboarding step once the first schedule exists', function
         ->assertSee('5 de 5 concluídos')
         ->assertSee('Tudo configurado.')
         ->assertSee('Ver escala');
+});
+
+it('keeps locked adjustments, replaces the rest and turns a published schedule back into a draft', function () {
+    app(CurrentCompany::class)->runAs($this->setup['company'], function () {
+        $this->schedule->forceFill(['status' => 'published'])->save();
+        Shift::query()->create(['schedule_id' => $this->schedule->id, 'employee_id' => $this->ana->id, 'date' => '2026-12-14', 'start_minute' => 600, 'end_minute' => 1140, 'break_minutes' => 60, 'source' => 'manual', 'pinned' => true]);
+        Shift::query()->create(['schedule_id' => $this->schedule->id, 'employee_id' => $this->caio->id, 'date' => '2026-12-16', 'start_minute' => 420, 'end_minute' => 900, 'break_minutes' => 60, 'source' => 'manual', 'pinned' => false]);
+    });
+
+    postSolverCallback($this->run->public_id, solverResult($this->run->public_id, 'done', [
+        // O serviço devolve o travado igual; mesmo que viesse diferente, o gravado fica.
+        ['employeeId' => $this->ana->id, 'weekday' => 1, 'start' => 420, 'end' => 960, 'breakMinutes' => 60, 'workMinutes' => 480],
+        ['employeeId' => $this->bia->id, 'weekday' => 2, 'start' => 420, 'end' => 960, 'breakMinutes' => 60, 'workMinutes' => 480],
+    ]), $this->secret)->assertNoContent();
+
+    $shifts = Shift::withoutGlobalScopes()->orderBy('date')->get();
+
+    expect($shifts)->toHaveCount(2)
+        ->and($shifts[0]->only(['employee_id', 'start_minute', 'pinned']))->toBe(['employee_id' => $this->ana->id, 'start_minute' => 600, 'pinned' => true])
+        ->and($shifts[1]->only(['employee_id', 'start_minute', 'pinned']))->toBe(['employee_id' => $this->bia->id, 'start_minute' => 420, 'pinned' => false])
+        ->and(Schedule::withoutGlobalScopes()->find($this->schedule->id)->status)->toBe(ScheduleStatus::Draft);
 });

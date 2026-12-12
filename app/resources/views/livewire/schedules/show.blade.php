@@ -1,5 +1,7 @@
 @php
+    use App\Domain\Diagnostics\Weekday;
     use App\Domain\Scheduling\Enums\RunStatus;
+    use App\Domain\Scheduling\Enums\ScheduleStatus;
     use App\Support\BrazilianFormat;
 
     $run = $this->latestRun;
@@ -11,16 +13,53 @@
     $weekEnd = $weekStart->addDays(6);
     $days = $board->days();
     $rows = $board->rows();
-    $gapMessages = $board->gapMessages();
-    $violationMessages = $board->violationMessages();
+    $panel = $board->panel();
+    $gapMessages = array_column($panel['gaps'], 'message');
+    $violationMessages = array_column($panel['violations'], 'message');
     $limitSeconds = (int) config('jornada.scheduling.spent_seconds');
     $elapsed = $running ? min($limitSeconds, (int) $run->started_at->diffInSeconds(now())) : 0;
     $missingMinutes = $run !== null && $run->score_medium !== null ? abs($run->score_medium) : null;
     $hardBroken = $run !== null && $run->score_hard !== null && $run->score_hard < 0;
     $hasSchedule = $board->hasShifts();
+    $schedule = $this->schedule;
+    $versions = $this->versions;
+    $published = $schedule?->status === ScheduleStatus::Published;
+    $pinnedCount = $board->pinnedCount();
+    $canEdit = ! $running;
+    $canPublish = $hasSchedule && ! $running && ! $published && $violationMessages === [];
 @endphp
 
-<section class="mx-auto w-full max-w-7xl space-y-6">
+<section
+    class="mx-auto w-full max-w-7xl space-y-6"
+    x-data="{
+        focus: null,
+        dragging: null,
+        risky: [],
+        over: null,
+        highlight(target) {
+            this.focus = target;
+            const element = document.getElementById(target);
+            if (! element) return;
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            element.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center', inline: 'center' });
+            element.querySelector('button')?.focus({ preventScroll: true });
+        },
+        async startDrag(event, employee, day) {
+            this.dragging = { employee, day };
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', employee + '-' + day);
+            this.risky = await $wire.riskyTargets(employee, day);
+        },
+        endDrag() { this.dragging = null; this.risky = []; this.over = null; },
+        drop(employee, day) {
+            if (! this.dragging) return;
+            const from = this.dragging;
+            this.endDrag();
+            if (from.employee === employee && from.day === day) return;
+            $wire.move(from.employee, from.day, employee, day);
+        },
+    }"
+>
     <header class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <flux:link :href="route('units.index')" wire:navigate class="text-sm">&larr; Unidades</flux:link>
@@ -41,12 +80,12 @@
 
     <livewire:tutorial
         name="escala"
-        title="Como gerar a escala"
+        title="Como montar e publicar a escala"
         :steps="[
-            'Escolha a semana nas setas ao lado do título.',
-            'Clique em “Gerar escala”. O sistema testa milhares de combinações por até '.$limitSeconds.' segundos, e você vê a grade se montando.',
-            'Cada pessoa ganha turnos dentro do horário da loja, com intervalo e duas folgas, respeitando quem não pode em certos horários.',
-            'Se faltar gente em algum horário, aparece em amarelo, com o dia e a hora. A edição manual chega na próxima etapa.',
+            'Escolha a semana nas setas e clique em “Gerar escala”. Em até '.$limitSeconds.' segundos você vê a grade se montando.',
+            'Toque num turno para mudar horário, pessoa ou dia, ou para virar folga. Antes de salvar, o sistema avisa se alguma regra quebra. No computador, dá para arrastar o turno.',
+            'Turno ajustado à mão fica travado (cadeado): gerar de novo completa o resto sem mexer nele.',
+            'Quando não houver regra obrigatória quebrada, clique em “Publicar”. A versão publicada não muda; mexer depois cria um rascunho novo.',
         ]"
     />
 
@@ -103,6 +142,15 @@
                     </p>
                     <p class="mt-1 text-sm text-ink-muted">{{ $run->error }}</p>
                 @elseif ($hasSchedule)
+                    <p class="mb-1">
+                        @if ($published)
+                            <flux:badge color="green" size="sm" icon="check-badge">Publicada · versão {{ $versions[0]['number'] ?? 1 }}</flux:badge>
+                        @elseif ($versions !== [])
+                            <flux:badge color="amber" size="sm">Rascunho · a versão {{ $versions[0]['number'] }} publicada continua valendo</flux:badge>
+                        @else
+                            <flux:badge size="sm">Rascunho</flux:badge>
+                        @endif
+                    </p>
                     @if ($violationMessages === [] && $gapMessages === [])
                         <p class="flex items-center gap-2 font-semibold text-ink">
                             <flux:icon.check-badge variant="mini" class="text-success" /> Escala pronta: regras obrigatórias respeitadas e cobertura completa.
@@ -113,11 +161,17 @@
                         </p>
                     @endif
                     @if ($this->lastDoneRun?->finished_at)
-                        <p class="mt-1 text-sm text-ink-muted">Gerada em {{ $this->lastDoneRun->finished_at->timezone(config('app.timezone'))->format('d/m \à\s H:i') }}{{ $this->lastDoneRun->elapsed_ms ? ', em '.max(1, intdiv($this->lastDoneRun->elapsed_ms, 1000)).' s' : '' }}. Gerar de novo substitui esta versão.</p>
+                        <p class="mt-1 text-sm text-ink-muted">Gerada em {{ $this->lastDoneRun->finished_at->timezone(config('app.timezone'))->format('d/m \à\s H:i') }}{{ $this->lastDoneRun->elapsed_ms ? ', em '.max(1, intdiv($this->lastDoneRun->elapsed_ms, 1000)).' s' : '' }}.</p>
+                    @endif
+                    @if ($pinnedCount > 0)
+                        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
+                            <span class="inline-flex items-center gap-1"><flux:icon.lock-closed variant="micro" /> {{ $pinnedCount === 1 ? '1 ajuste travado' : $pinnedCount.' ajustes travados' }}: gerar de novo mantém.</span>
+                            <button type="button" wire:click="unpinAll" class="font-medium text-forest-800 underline underline-offset-4 hover:text-forest-900 focus-visible:outline-2 focus-visible:outline-forest-700">Destravar tudo</button>
+                        </p>
                     @endif
                 @else
                     <p class="font-semibold text-ink">Nenhuma escala para esta semana ainda.</p>
-                    <p class="mt-1 text-sm text-ink-muted">Leva até {{ $limitSeconds }} segundos. Você acompanha a grade se montando.</p>
+                    <p class="mt-1 text-sm text-ink-muted">Leva até {{ $limitSeconds }} segundos. Você acompanha a grade se montando. Se preferir, toque numa célula da grade para montar à mão.</p>
                 @endif
             </div>
 
@@ -125,44 +179,80 @@
                 @if ($running)
                     <flux:button wire:click="stop" icon="stop">Parar e usar a melhor</flux:button>
                 @else
-                    <flux:button variant="primary" wire:click="generate" icon="sparkles" :disabled="! $ready">
-                        {{ $hasSchedule ? 'Gerar de novo' : 'Gerar escala' }}
+                    <flux:button :variant="$hasSchedule ? 'filled' : 'primary'" wire:click="generate" icon="sparkles" :disabled="! $ready">
+                        {{ ! $hasSchedule ? 'Gerar escala' : ($pinnedCount > 0 ? 'Gerar de novo mantendo ajustes' : 'Gerar de novo') }}
                     </flux:button>
+                    @if ($hasSchedule)
+                        <flux:button variant="primary" wire:click="publish" icon="paper-airplane" :disabled="! $canPublish">
+                            {{ $published ? 'Publicada' : 'Publicar' }}
+                        </flux:button>
+                    @endif
                 @endif
             </div>
         </div>
 
+        @if ($hasSchedule && ! $running && ! $published && $violationMessages !== [])
+            <p class="mt-3 text-sm text-ink-muted">Para publicar, corrija as regras obrigatórias quebradas (em vermelho).</p>
+        @endif
         <flux:error name="generate" class="mt-3" />
+        <flux:error name="publish" class="mt-3" />
     </div>
 
-    {{-- Pendências --}}
-    @if ($violationMessages !== [] || $gapMessages !== [])
-        <div class="grid gap-4 md:grid-cols-2">
-            @if ($violationMessages !== [])
-                <section class="rounded-2xl border border-danger/30 bg-danger-soft p-5" aria-labelledby="regras-quebradas">
-                    <h2 id="regras-quebradas" class="flex items-center gap-2 font-semibold text-ink">
-                        <flux:icon.shield-exclamation variant="mini" class="text-danger" /> Regras obrigatórias quebradas
-                    </h2>
-                    <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-ink">
-                        @foreach ($violationMessages as $message)
+    {{-- Desfazer e aviso logo depois de uma mudança --}}
+    @if ($moveAlert !== [])
+        <div wire:key="move-alert-{{ md5(implode('|', $moveAlert)) }}" class="rh-rise rounded-2xl border border-danger/40 bg-danger-soft p-4 text-sm text-ink" role="alert">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <p class="flex items-center gap-2 font-semibold"><flux:icon.shield-exclamation variant="mini" class="text-danger" /> Essa mudança quebra regra obrigatória</p>
+                    <ul class="mt-1 list-disc space-y-0.5 ps-5">
+                        @foreach ($moveAlert as $message)
                             <li>{{ $message }}</li>
                         @endforeach
                     </ul>
-                </section>
-            @endif
-            @if ($gapMessages !== [])
-                <section class="rounded-2xl border border-warning/30 bg-warning-soft p-5" aria-labelledby="faltou-gente">
-                    <h2 id="faltou-gente" class="flex items-center gap-2 font-semibold text-ink">
-                        <flux:icon.user-minus variant="mini" class="text-warning" /> Onde faltou gente
-                    </h2>
-                    <ul class="mt-2 max-h-48 list-disc space-y-1 overflow-y-auto ps-5 text-sm text-ink">
-                        @foreach ($gapMessages as $message)
-                            <li>{{ $message }}</li>
-                        @endforeach
-                    </ul>
-                    <p class="mt-3 text-xs text-ink-muted">Com a equipe atual não dá para cobrir esses horários sem quebrar regras. Contrate, ajuste o horário ou reveja a cobertura.</p>
-                </section>
-            @endif
+                </div>
+                @if ($undo !== [])
+                    <flux:button size="sm" wire:click="undoLast" icon="arrow-uturn-left">Desfazer</flux:button>
+                @endif
+            </div>
+        </div>
+    @elseif ($undo !== [])
+        <div wire:key="undo-bar" class="rh-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink" role="status">
+            <span class="flex items-center gap-2"><flux:icon.check-circle variant="mini" class="text-success" /> {{ $undoLabel }}</span>
+            <flux:button size="sm" variant="ghost" wire:click="undoLast" icon="arrow-uturn-left">Desfazer</flux:button>
+        </div>
+    @endif
+    <flux:error name="board" />
+
+    {{-- Conferência: regras obrigatórias, onde falta gente, avisos --}}
+    @if ($panel['violations'] !== [] || $panel['gaps'] !== [] || $panel['warnings'] !== [])
+        <div class="grid gap-4 lg:grid-cols-3" aria-label="Conferência da escala">
+            @foreach ([
+                ['key' => 'violations', 'id' => 'regras-quebradas', 'title' => 'Regras obrigatórias quebradas', 'hint' => 'Impedem publicar. Toque num item para ver o turno.', 'icon' => 'shield-exclamation', 'box' => 'border-danger/30 bg-danger-soft', 'tint' => 'text-danger'],
+                ['key' => 'gaps', 'id' => 'faltou-gente', 'title' => 'Onde falta gente', 'hint' => 'Não impede publicar. Contrate, ajuste turnos ou reveja a cobertura.', 'icon' => 'user-minus', 'box' => 'border-warning/30 bg-warning-soft', 'tint' => 'text-warning'],
+                ['key' => 'warnings', 'id' => 'avisos', 'title' => 'Avisos', 'hint' => 'Hora extra e preferências. Você decide.', 'icon' => 'information-circle', 'box' => 'border-line bg-surface', 'tint' => 'text-forest-700'],
+            ] as $block)
+                @if ($panel[$block['key']] !== [])
+                    <section wire:key="panel-{{ $block['key'] }}" class="rounded-2xl border p-5 {{ $block['box'] }}" aria-labelledby="{{ $block['id'] }}">
+                        <h2 id="{{ $block['id'] }}" class="flex items-center gap-2 font-semibold text-ink">
+                            <flux:icon :name="$block['icon']" variant="mini" class="{{ $block['tint'] }}" />
+                            {{ $block['title'] }}
+                            <span class="ms-auto rounded-full bg-surface/80 px-2 text-xs font-semibold tabular-nums">{{ count($panel[$block['key']]) }}</span>
+                        </h2>
+                        <ul class="mt-2 max-h-56 space-y-1 overflow-y-auto text-sm text-ink">
+                            @foreach ($panel[$block['key']] as $item)
+                                <li>
+                                    @if ($item['target'])
+                                        <button type="button" x-on:click="highlight('{{ $item['target'] }}')" class="w-full rounded-md px-2 py-1 text-left hover:bg-surface/70 focus-visible:outline-2 focus-visible:outline-forest-700">{{ $item['message'] }}</button>
+                                    @else
+                                        <span class="block px-2 py-1">{{ $item['message'] }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-2 text-xs text-ink-muted">{{ $block['hint'] }}</p>
+                    </section>
+                @endif
+            @endforeach
         </div>
     @endif
 
@@ -176,7 +266,7 @@
                         <tr class="border-b border-line bg-paper text-left">
                             <th scope="col" class="sticky left-0 z-10 bg-paper px-4 py-3 font-semibold text-ink">Pessoa</th>
                             @foreach ($days as $day)
-                                <th scope="col" @class(['px-2 py-3 text-center font-semibold', 'text-ink' => $day['open'], 'text-ink-muted' => ! $day['open']])>
+                                <th scope="col" id="day-{{ $day['weekday'] }}" @class(['px-2 py-3 text-center font-semibold transition-colors', 'text-ink' => $day['open'], 'text-ink-muted' => ! $day['open']]) x-bind:class="focus === 'day-{{ $day['weekday'] }}' && 'bg-warning-soft'">
                                     <span class="block">{{ $day['short'] }} <span class="font-normal text-ink-muted tabular-nums">{{ $day['date'] }}</span></span>
                                     @if (! $day['open'])
                                         <span class="mt-0.5 block text-xs font-normal">fechado</span>
@@ -197,32 +287,76 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($rows as $row)
                             <tr wire:key="row-{{ $row['id'] }}">
-                                <th scope="row" class="sticky left-0 z-10 bg-surface px-4 py-3 text-left font-medium text-ink">
+                                <th scope="row" id="row-{{ $row['id'] }}" class="sticky left-0 z-10 bg-surface px-4 py-3 text-left font-medium text-ink transition-colors" x-bind:class="focus === 'row-{{ $row['id'] }}' && 'bg-danger-soft'">
                                     <span class="block max-w-44 truncate">{{ $row['name'] }}</span>
                                     @if ($row['role'])
                                         <span class="block max-w-44 truncate text-xs font-normal text-ink-muted">{{ $row['role'] }}</span>
                                     @endif
                                 </th>
                                 @foreach ($days as $day)
-                                    @php $cell = $row['cells'][$day['weekday']]; @endphp
-                                    <td class="px-1.5 py-2 text-center align-middle">
+                                    @php
+                                        $cell = $row['cells'][$day['weekday']];
+                                        $cellKey = $row['id'].'-'.$day['weekday'];
+                                        $dayName = mb_strtolower(Weekday::from($day['weekday'])->label());
+                                    @endphp
+                                    <td
+                                        id="cell-{{ $cellKey }}"
+                                        class="px-1.5 py-2 text-center align-middle transition-colors"
+                                        @if ($canEdit)
+                                            x-on:dragover.prevent="dragging && (over = '{{ $cellKey }}')"
+                                            x-on:dragleave="over === '{{ $cellKey }}' && (over = null)"
+                                            x-on:drop.prevent="drop({{ $row['id'] }}, {{ $day['weekday'] }})"
+                                            x-bind:class="{
+                                                'bg-danger-soft': dragging && risky.includes('{{ $cellKey }}'),
+                                                'outline-2 outline-dashed -outline-offset-4 outline-forest-600': over === '{{ $cellKey }}',
+                                                'bg-forest-50/60': focus === 'cell-{{ $cellKey }}',
+                                            }"
+                                        @endif
+                                    >
                                         @if ($cell)
-                                            <div wire:key="cell-{{ $row['id'] }}-{{ $day['weekday'] }}-{{ $cell['key'] }}" @class([
-                                                'rh-rise rounded-lg px-2 py-1.5 ring-1',
-                                                'bg-forest-50 ring-forest-100' => ! $cell['alert'],
-                                                'bg-danger-soft ring-2 ring-danger/60' => $cell['alert'],
-                                            ])>
+                                            <button
+                                                type="button"
+                                                wire:key="cell-{{ $cellKey }}-{{ $cell['key'] }}"
+                                                @if ($canEdit)
+                                                    wire:click="edit({{ $row['id'] }}, {{ $day['weekday'] }})"
+                                                    draggable="true"
+                                                    x-on:dragstart="startDrag($event, {{ $row['id'] }}, {{ $day['weekday'] }})"
+                                                    x-on:dragend="endDrag()"
+                                                @else
+                                                    disabled
+                                                @endif
+                                                aria-label="{{ $row['name'] }}, {{ $dayName }}: {{ $cell['label'] }}{{ $cell['alert'] ? ', quebra regra obrigatória' : '' }}{{ $cell['pinned'] ? ', ajuste travado' : '' }}. Editar"
+                                                @class([
+                                                    'rh-rise rh-press w-full rounded-lg px-2 py-1.5 ring-1 enabled:cursor-pointer enabled:hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700',
+                                                    'bg-forest-50 ring-forest-100' => ! $cell['alert'],
+                                                    'bg-danger-soft ring-2 ring-danger/60' => $cell['alert'],
+                                                ])
+                                                x-bind:class="focus === 'cell-{{ $cellKey }}' && 'ring-4 ring-ink/70'"
+                                            >
                                                 <span class="flex items-center justify-center gap-1 font-semibold tabular-nums text-forest-900">
                                                     @if ($cell['alert'])
                                                         <flux:icon.exclamation-triangle variant="micro" class="shrink-0 text-danger" />
-                                                        <span class="sr-only">Quebra regra obrigatória:</span>
                                                     @endif
                                                     {{ $cell['time'] }}
+                                                    @if ($cell['pinned'])
+                                                        <flux:icon.lock-closed variant="micro" class="shrink-0 text-ink-muted" />
+                                                    @endif
                                                 </span>
                                                 <span class="block text-xs text-ink-muted">{{ $cell['detail'] }}</span>
-                                            </div>
+                                            </button>
+                                        @elseif ($canEdit)
+                                            <button
+                                                type="button"
+                                                wire:key="off-{{ $cellKey }}"
+                                                wire:click="edit({{ $row['id'] }}, {{ $day['weekday'] }})"
+                                                aria-label="{{ $row['name'] }}, {{ $dayName }}: {{ $hasSchedule && $day['open'] ? 'folga' : 'sem turno' }}. Criar turno"
+                                                class="group grid min-h-11 w-full place-items-center rounded-lg text-xs font-medium text-ink-muted hover:bg-forest-50 hover:text-forest-800 focus-visible:outline-2 focus-visible:outline-forest-700"
+                                            >
+                                                <span class="group-hover:hidden group-focus-visible:hidden">{{ $hasSchedule && $day['open'] ? 'Folga' : '·' }}</span>
+                                                <span class="hidden items-center gap-1 group-hover:inline-flex group-focus-visible:inline-flex"><flux:icon.plus variant="micro" /> Turno</span>
+                                            </button>
                                         @elseif ($hasSchedule && $day['open'])
-                                            <span wire:key="off-{{ $row['id'] }}-{{ $day['weekday'] }}" class="text-xs font-medium text-ink-muted">Folga</span>
+                                            <span wire:key="off-{{ $cellKey }}" class="text-xs font-medium text-ink-muted">Folga</span>
                                         @else
                                             <span class="text-ink-muted/50" aria-hidden="true">·</span>
                                         @endif
@@ -245,6 +379,99 @@
                 </table>
             </div>
         </div>
-        <p class="text-xs text-ink-muted">Os horários incluem o intervalo obrigatório. Turnos que passam da meia-noite ainda não são gerados.</p>
+        <p class="text-xs text-ink-muted">
+            Os horários incluem o intervalo obrigatório. Toque num turno para editar{{ $canEdit ? '; no computador, arraste para outra célula (vermelho: ali quebraria regra)' : '' }}.
+            Turnos que passam da meia-noite ainda não são aceitos.
+        </p>
     @endif
+
+    {{-- Versões publicadas --}}
+    @if ($versions !== [])
+        <section class="rounded-2xl border border-line bg-surface p-5" aria-labelledby="versoes">
+            <h2 id="versoes" class="flex items-center gap-2 font-semibold text-ink"><flux:icon.archive-box variant="mini" class="text-forest-700" /> Versões publicadas</h2>
+            <ol class="mt-3 divide-y divide-line text-sm">
+                @foreach ($versions as $version)
+                    <li wire:key="version-{{ $version['number'] }}" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span class="font-medium text-ink">Versão {{ $version['number'] }}{{ $loop->first ? ' · valendo' : '' }}</span>
+                        <span class="text-ink-muted">{{ $version['when'] }} por {{ $version['who'] }} · {{ $version['shifts'] }} turnos · <span class="font-mono text-xs" title="Código de conferência do conteúdo">{{ $version['hash'] }}</span></span>
+                    </li>
+                @endforeach
+            </ol>
+            <p class="mt-2 text-xs text-ink-muted">Versões publicadas não mudam. O código de conferência prova que o conteúdo é o mesmo da publicação.</p>
+        </section>
+    @endif
+
+    {{-- Painel de edição --}}
+    <flux:modal name="editar-turno" flyout wire:model.self="editorOpen" class="w-full max-w-md">
+        @if ($editorOpen)
+            @php $preview = $this->editorPreview; @endphp
+            <form wire:submit="saveShift" class="space-y-5">
+                <div>
+                    <flux:heading size="lg">{{ $editingEmployeeId === null ? 'Novo turno' : 'Editar turno' }}</flux:heading>
+                    <flux:subheading>O intervalo obrigatório é calculado pelas regras. Ajuste salvo fica travado.</flux:subheading>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:select wire:model.live="formEmployee" label="Pessoa" class="sm:col-span-2">
+                        @foreach ($this->people as $id => $name)
+                            <flux:select.option value="{{ $id }}" wire:key="person-{{ $id }}">{{ $name }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                    <flux:select wire:model.live="formWeekday" label="Dia" class="sm:col-span-2">
+                        @foreach (Weekday::cases() as $weekday)
+                            <flux:select.option value="{{ $weekday->value }}" wire:key="weekday-{{ $weekday->value }}">{{ $weekday->label() }}, {{ $weekStart->addDays($weekday->value - 1)->format('d/m') }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                    <flux:input type="time" step="900" wire:model.live.debounce.400ms="formStart" label="Início" />
+                    <flux:input type="time" step="900" wire:model.live.debounce.400ms="formEnd" label="Fim" />
+                </div>
+
+                <div class="space-y-2" aria-live="polite">
+                    @if ($preview['error'])
+                        <p class="rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-ink" role="alert">{{ $preview['error'] }}</p>
+                    @else
+                        @if ($preview['summary'])
+                            <p class="text-sm text-ink-muted">{{ $preview['summary'] }}.</p>
+                        @endif
+                        @if ($preview['swap'])
+                            <p class="flex gap-2 rounded-lg bg-forest-50 p-3 text-sm text-ink"><flux:icon.arrows-right-left variant="mini" class="shrink-0 text-forest-700" /> {{ $preview['swap'] }}</p>
+                        @endif
+                        @if ($preview['violations'] !== [])
+                            <div class="rh-rise rounded-lg border border-danger/40 bg-danger-soft p-3 text-sm text-ink" role="alert">
+                                <p class="flex items-center gap-2 font-semibold"><flux:icon.shield-exclamation variant="mini" class="text-danger" /> Isso quebra regra obrigatória</p>
+                                <ul class="mt-1 list-disc space-y-0.5 ps-5">
+                                    @foreach ($preview['violations'] as $message)
+                                        <li>{{ $message }}</li>
+                                    @endforeach
+                                </ul>
+                                <p class="mt-2 text-xs text-ink-muted">Dá para salvar como rascunho, mas a escala não pode ser publicada assim.</p>
+                            </div>
+                        @else
+                            <p class="flex items-center gap-2 text-sm font-medium text-success"><flux:icon.check-circle variant="mini" /> Nenhuma regra obrigatória quebrada.</p>
+                        @endif
+                        @if ($preview['warnings'] !== [])
+                            <ul class="space-y-0.5 rounded-lg bg-warning-soft p-3 text-sm text-ink">
+                                @foreach ($preview['warnings'] as $message)
+                                    <li class="flex gap-2"><flux:icon.information-circle variant="micro" class="mt-0.5 shrink-0 text-warning" /> {{ $message }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    @endif
+                    <flux:error name="editor" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <flux:button type="submit" variant="primary" :disabled="(bool) $preview['error']">
+                        {{ $preview['violations'] !== [] ? 'Salvar mesmo assim' : 'Salvar turno' }}
+                    </flux:button>
+                    @if ($editingEmployeeId !== null)
+                        <flux:button type="button" variant="ghost" wire:click="removeShift" icon="moon">Virar folga</flux:button>
+                    @endif
+                    <flux:modal.close>
+                        <flux:button type="button" variant="ghost">Cancelar</flux:button>
+                    </flux:modal.close>
+                </div>
+            </form>
+        @endif
+    </flux:modal>
 </section>

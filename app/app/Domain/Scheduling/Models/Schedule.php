@@ -5,6 +5,7 @@ namespace App\Domain\Scheduling\Models;
 use App\Domain\Companies\Models\Unit;
 use App\Domain\Companies\Tenancy\BelongsToCompany;
 use App\Domain\Rules\Models\RuleSet;
+use App\Domain\Scheduling\Enums\ScheduleStatus;
 use App\Domain\Scheduling\Policies\SchedulePolicy;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,19 +18,20 @@ use Illuminate\Support\Carbon;
 
 /**
  * Escala de uma semana (segunda a domingo) de uma unidade.
- * status: draft. "published" chega na Fase 4.
+ * status: rascunho ou publicada (igual à última versão em schedule_versions).
  *
  * @property int $id
  * @property int $company_id
  * @property int $unit_id
  * @property Carbon $week_start
  * @property int|null $rule_set_id
- * @property string $status
+ * @property ScheduleStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Unit $unit
  * @property-read RuleSet|null $ruleSet
  * @property-read ScheduleRun|null $latestRun
+ * @property-read ScheduleVersion|null $latestVersion
  */
 #[Fillable(['unit_id', 'week_start', 'rule_set_id', 'status'])]
 #[UsePolicy(SchedulePolicy::class)]
@@ -44,6 +46,7 @@ class Schedule extends Model
     {
         return [
             'week_start' => 'date',
+            'status' => ScheduleStatus::class,
         ];
     }
 
@@ -85,6 +88,22 @@ class Schedule extends Model
     public function latestRun(): HasOne
     {
         return $this->hasOne(ScheduleRun::class)->latestOfMany('id');
+    }
+
+    /**
+     * @return HasMany<ScheduleVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(ScheduleVersion::class);
+    }
+
+    /**
+     * @return HasOne<ScheduleVersion, $this>
+     */
+    public function latestVersion(): HasOne
+    {
+        return $this->hasOne(ScheduleVersion::class)->latestOfMany('number');
     }
 
     /**

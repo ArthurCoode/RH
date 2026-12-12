@@ -6,7 +6,8 @@ use App\Domain\Scheduling\Models\Schedule;
 use App\Models\User;
 
 /**
- * Dono e gerente geram e veem escalas. O funcionário verá a própria escala na Fase 5.
+ * Dono e gerente geram, editam, publicam e veem escalas. O funcionário verá a própria
+ * escala (a versão publicada) na Fase 5.
  */
 class SchedulePolicy
 {
@@ -21,6 +22,16 @@ class SchedulePolicy
     }
 
     public function view(User $user, Schedule $schedule): bool
+    {
+        return $user->roleIn($schedule->company_id)?->canManageCompany() ?? false;
+    }
+
+    public function update(User $user, Schedule $schedule): bool
+    {
+        return $user->roleIn($schedule->company_id)?->canManageCompany() ?? false;
+    }
+
+    public function publish(User $user, Schedule $schedule): bool
     {
         return $user->roleIn($schedule->company_id)?->canManageCompany() ?? false;
     }
