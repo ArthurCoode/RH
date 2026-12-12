@@ -1,0 +1,32 @@
+# Ambiente local do RH na Mão. Somente desenvolvimento: não usar em produção.
+# Portas fora do padrão (5452, 1035, 8035) para não colidir com outros projetos da máquina.
+name: rh-na-mao
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${RH_DB_USER:-rh}
+      POSTGRES_PASSWORD: ${RH_DB_PASSWORD:-rh_local_dev}
+      POSTGRES_DB: ${RH_DB_NAME:-rh_na_mao}
+    ports:
+      - "127.0.0.1:5452:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${RH_DB_USER:-rh} -d ${RH_DB_NAME:-rh_na_mao}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1035:1025"   # SMTP
+      - "127.0.0.1:8035:8025"   # interface web: http://localhost:8035
+
+volumes:
+  postgres-data:
