@@ -14,14 +14,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Critério de pronto da Fase 3: a escala de uma semana para 15 pessoas sai sem
- * nenhuma violação hard em menos de 30 segundos.
+ * nenhuma violação hard em menos de 30 segundos. A busca para em 25 s (o mesmo limite do
+ * Laravel, jornada.scheduling.spent_seconds): a folga cobre máquina ocupada e o envio.
  */
 @Tag("slow")
 class SolutionQualityTest {
 
     @Test
     void store15WeekIsFeasibleFullyCoveredAndFast() {
-        var request = Scenarios.store15("quality", "http://127.0.0.1/unused", 30, 5);
+        var request = Scenarios.store15("quality", "http://127.0.0.1/unused", 25, 5);
         WeekSchedule problem = ProblemFactory.create(request);
 
         var config = new SolverConfig()

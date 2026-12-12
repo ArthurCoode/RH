@@ -61,7 +61,7 @@ return [
         // Durações de trabalho testadas, além da jornada normal e da normal com extras.
         'work_lengths_minutes' => [240, 360, 420, 480],
         // Tempo máximo de busca e tempo sem melhora antes de parar.
-        'spent_seconds' => 30,
+        'spent_seconds' => 25, // busca; com envio e gravação, a escala sai em menos de 30 s
         'unimproved_seconds' => 5,
     ],
 

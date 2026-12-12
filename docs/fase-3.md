@@ -33,7 +33,7 @@ português ("Terça, das 17:00 às 19:00: faltou 1 pessoa com Caixa").
 - `inter_shift_rest_minutes = 660` (CLT, art. 66).
 - `breaks`: acima de 6h, 1h; acima de 4h, 15 min (CLT, art. 71). O intervalo fica dentro do turno e não
   conta como trabalho.
-- `scheduling` (produto, não lei): passo de 30 min, durações testadas, 30 s de busca, 5 s sem melhora.
+- `scheduling` (produto, não lei): passo de 30 min, durações testadas, 25 s de busca (antes 30; a folga garante os 30 s com envio e gravação), 5 s sem melhora.
 
 ## Como rodar localmente
 
