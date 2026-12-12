@@ -14,9 +14,9 @@ use Illuminate\Contracts\View\View;
  */
 class LandingPageController extends Controller
 {
-    public const string TITLE = 'Calculadora 5x2: quantos funcionários você precisa | RH na Mão';
+    public const string TITLE = 'Diagnóstico 5x2: calculadora grátis de funcionários | RH na Mão';
 
-    public const string DESCRIPTION = 'Calculadora grátis da escala 5x2: veja quantos funcionários faltam e quanto custa contratar, pagar hora extra ou mudar o horário. Depois, gere a escala pronta.';
+    public const string DESCRIPTION = 'Diagnóstico 5x2 grátis: calcule quantos funcionários faltam e quanto custa contratar, pagar hora extra ou mudar o horário. Depois, gere a escala pronta.';
 
     /** Última revisão do conteúdo (aparece na página e em dateModified). */
     public const string REVIEWED_AT = '2026-12-11';
@@ -63,10 +63,10 @@ class LandingPageController extends Controller
         ],
         [
             'q' => 'Meu negócio abre 6 ou 7 dias por semana. Preciso contratar?',
-            'a' => 'Nem sempre. Como cada pessoa passa a trabalhar 5 dias, quem abre 6 ou 7 dias precisa redistribuir as folgas. Às vezes a equipe atual dá conta; às vezes faltam pessoas. A calculadora mostra quantas faltam e compara o custo de contratar, pagar hora extra ou mudar o horário.',
+            'a' => 'Nem sempre. Como cada pessoa passa a trabalhar 5 dias, quem abre 6 ou 7 dias precisa redistribuir as folgas. Às vezes a equipe atual dá conta; às vezes faltam pessoas. O Diagnóstico 5x2 mostra quantas faltam e compara o custo de contratar, pagar hora extra ou mudar o horário.',
         ],
         [
-            'q' => 'Como a calculadora chega ao número de funcionários?',
+            'q' => 'Como o Diagnóstico 5x2 chega ao número de funcionários?',
             'a' => 'Para cada dia, ela soma as horas de cobertura necessárias e divide pela jornada diária, sem deixar faltar gente no horário mais movimentado. Depois, como cada pessoa trabalha no máximo 5 dias por semana, divide o total da semana por 5. O resultado é um mínimo: a escala real pode precisar de um pouco mais por causa do encaixe dos turnos.',
         ],
         [
@@ -78,12 +78,12 @@ class LandingPageController extends Controller
             'a' => 'Pode. Convenção ou acordo coletivo pode prever regime compensatório com escala diferente da 5x2. Confira a convenção da sua categoria com seu contador.',
         ],
         [
-            'q' => 'O que o RH na Mão faz além da calculadora?',
+            'q' => 'O que o RH na Mão faz além do Diagnóstico 5x2?',
             'a' => 'Monta a escala 5x2 automaticamente, confere as regras de jornada, sugere quem cobre uma falta, organiza trocas de folga e mostra a escala no celular de cada funcionário.',
         ],
         [
             'q' => 'Quanto custa?',
-            'a' => 'A calculadora é grátis e não pede cadastro. Para gerar a escala, você cria uma conta grátis e começa sem cartão de crédito.',
+            'a' => 'O Diagnóstico 5x2 é grátis e não pede cadastro. Para gerar a escala, você cria uma conta grátis e começa sem cartão de crédito.',
         ],
         [
             'q' => 'O resultado vale como orientação jurídica?',
@@ -147,8 +147,9 @@ class LandingPageController extends Controller
             ],
             [
                 '@type' => 'WebApplication',
-                '@id' => $canonical.'#calculadora',
-                'name' => 'Calculadora da escala 5x2',
+                '@id' => $canonical.'#diagnostico',
+                'name' => 'Diagnóstico 5x2',
+                'alternateName' => 'Calculadora da escala 5x2',
                 'url' => $canonical,
                 'applicationCategory' => 'BusinessApplication',
                 'operatingSystem' => 'Web',

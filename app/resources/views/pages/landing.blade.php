@@ -18,7 +18,7 @@
     $audiences = [
         ['icon' => 'building-storefront', 'title' => 'Donos e gerentes', 'text' => 'Lojas, padarias, mercados, restaurantes, farmácias e clínicas com 5 a 100 funcionários. Escala pronta, custo sob controle e menos tempo resolvendo furos.'],
         ['icon' => 'user-group', 'title' => 'Funcionários', 'text' => 'Sabem a escala com antecedência, recebem aviso quando ela muda e pedem troca de folga pelo celular.'],
-        ['icon' => 'calculator', 'title' => 'Contadores', 'text' => 'Mandem a calculadora para os clientes que estão perguntando sobre a 5x2. Em breve, um painel com todos eles.'],
+        ['icon' => 'calculator', 'title' => 'Contadores', 'text' => 'Mandem o Diagnóstico 5x2 para os clientes que estão perguntando sobre a 5x2. Em breve, um painel com todos eles.'],
     ];
 
     $facts = [
@@ -32,11 +32,7 @@
 <x-layouts::public :title="$title" :description="$description" :canonical="$canonical" :og-image="$ogImage" :json-ld="$jsonLd">
     {{-- Abertura --}}
     <section class="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
-        <p class="rh-rise inline-flex items-center gap-2 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-sm font-medium text-forest-800">
-            <span class="size-1.5 rounded-full bg-cta" aria-hidden="true"></span>
-            A escala 5x2 começa em dezembro de 2026
-        </p>
-        <h1 class="rh-rise mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-forest-900 sm:text-5xl" style="animation-delay: 60ms">
+        <h1 class="rh-rise max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-forest-900 sm:text-5xl" style="animation-delay: 60ms">
             Quantos funcionários você precisa na escala 5x2?
         </h1>
         <p class="rh-rise mt-4 max-w-2xl text-lg text-ink-muted" style="animation-delay: 120ms">
@@ -53,8 +49,8 @@
         </ul>
     </section>
 
-    {{-- Calculadora (único trecho interativo) --}}
-    <section id="diagnostico" class="scroll-mt-24" aria-label="Calculadora da escala 5x2">
+    {{-- Diagnóstico 5x2 (único trecho interativo) --}}
+    <section id="diagnostico" class="scroll-mt-24" aria-label="Diagnóstico 5x2">
         <livewire:diagnostic.calculator />
     </section>
 

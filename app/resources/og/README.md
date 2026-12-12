@@ -16,5 +16,5 @@ SRC="file:///$(pwd -W)/resources/og"
 O script desenha a mesma geometria do SVG de `icon.html`, que também é o `public/favicon.svg`.
 O Chrome headless não serve para os ícones: ele não abre janelas menores que ~500px.
 
-Os números do card na imagem de compartilhamento são o resultado padrão da calculadora;
+Os números do card na imagem de compartilhamento são o resultado padrão do Diagnóstico 5x2;
 se o padrão mudar, atualize a imagem.

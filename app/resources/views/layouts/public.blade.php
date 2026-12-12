@@ -35,7 +35,7 @@
             <meta property="og:image" content="{{ $ogImage }}" />
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
-            <meta property="og:image:alt" content="Calculadora da escala 5x2 do RH na Mão" />
+            <meta property="og:image:alt" content="Diagnóstico 5x2 do RH na Mão" />
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:image" content="{{ $ogImage }}" />
         @else
@@ -67,7 +67,7 @@
                 </a>
 
                 <nav aria-label="Seções" class="hidden items-center text-sm font-medium lg:flex">
-                    <a href="#diagnostico" class="{{ $navLink }}">Calculadora</a>
+                    <a href="#diagnostico" class="{{ $navLink }}">Diagnóstico</a>
                     <a href="#como-funciona" class="{{ $navLink }}">Como funciona</a>
                     <a href="#recursos" class="{{ $navLink }}">Recursos</a>
                     <a href="#perguntas" class="{{ $navLink }}">Perguntas</a>
@@ -97,7 +97,7 @@
                     </p>
                 </div>
                 <nav aria-label="Rodapé" class="flex flex-col gap-2">
-                    <a href="{{ route('diagnostic') }}#diagnostico" class="hover:text-ink">Calculadora 5x2</a>
+                    <a href="{{ route('diagnostic') }}#diagnostico" class="hover:text-ink">Diagnóstico 5x2</a>
                     <a href="{{ route('register') }}" class="hover:text-ink">Criar conta grátis</a>
                     <a href="{{ route('login') }}" class="hover:text-ink">Entrar</a>
                 </nav>

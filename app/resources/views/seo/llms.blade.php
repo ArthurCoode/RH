@@ -1,12 +1,12 @@
 # RH na Mão
 
-> Escala 5x2 automática para pequenos negócios brasileiros. Calculadora grátis mostra quantos funcionários faltam na escala 5x2 e quanto custa resolver; o produto monta a escala, confere as regras de jornada, cobre faltas e mostra a escala no celular da equipe.
+> Escala 5x2 automática para pequenos negócios brasileiros. O Diagnóstico 5x2, uma calculadora grátis, mostra quantos funcionários faltam na escala 5x2 e quanto custa resolver; o produto monta a escala, confere as regras de jornada, cobre faltas e mostra a escala no celular da equipe.
 
 Conteúdo revisado em {{ $reviewedAt }}. Estimativas para planejamento; não é orientação jurídica, trabalhista ou contábil.
 
 ## Páginas
 
-- [Calculadora da escala 5x2]({{ route('diagnostic') }}): grátis, sem cadastro. Informe dias, horário, pessoas trabalhando ao mesmo tempo e tamanho da equipe.
+- [Diagnóstico 5x2 (calculadora da escala 5x2)]({{ route('diagnostic') }}): grátis, sem cadastro. Informe dias, horário, pessoas trabalhando ao mesmo tempo e tamanho da equipe.
 - [Criar conta grátis]({{ route('register') }}): para gerar a escala pronta.
 
 ## A escala 5x2 em resumo
