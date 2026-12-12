@@ -30,9 +30,20 @@
             <div class="rh-rise flex gap-3 rounded-2xl border border-success/30 bg-success-soft p-5 text-ink" role="status">
                 <flux:icon.check-badge class="shrink-0 text-success" />
                 <div>
-                    <p class="font-semibold">Tudo pronto para a primeira escala.</p>
-                    <p class="mt-0.5 text-sm text-ink-muted">Horário, cobertura e equipe estão cadastrados. O gerador automático de escalas chega na próxima etapa do RH na Mão.</p>
+                    <p class="font-semibold">Tudo configurado.</p>
+                    <p class="mt-0.5 text-sm text-ink-muted">Horário, equipe e primeira escala prontos. Gere as próximas semanas pela tela de escala.</p>
                 </div>
+            </div>
+        @elseif ($next === $steps[count($steps) - 1] && $canManage)
+            <div class="rh-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-forest-200 bg-forest-50 p-5 text-ink" role="status">
+                <div class="flex gap-3">
+                    <flux:icon.sparkles class="shrink-0 text-forest-700" />
+                    <div>
+                        <p class="font-semibold">Tudo pronto para a primeira escala.</p>
+                        <p class="mt-0.5 text-sm text-ink-muted">Horário, cobertura e equipe estão cadastrados. Falta só gerar.</p>
+                    </div>
+                </div>
+                <a href="{{ route('schedules.index') }}" wire:navigate class="rh-press rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700">Gerar escala</a>
             </div>
         @endif
 

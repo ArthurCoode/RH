@@ -8,7 +8,12 @@
         @forelse ($this->units as $unit)
             <li wire:key="unit-{{ $unit->id }}" class="flex items-center justify-between px-4 py-3">
                 <span class="font-medium">{{ $unit->name }}</span>
-                <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center justify-end gap-1">
+                    @can('viewAny', \App\Domain\Scheduling\Models\Schedule::class)
+                        <flux:button size="sm" variant="ghost" icon="calendar-days" :href="route('schedules.show', $unit)" wire:navigate>
+                            Escala
+                        </flux:button>
+                    @endcan
                     <flux:button size="sm" variant="ghost" icon="clock" :href="route('units.coverage', $unit)" wire:navigate>
                         Horário e cobertura
                     </flux:button>

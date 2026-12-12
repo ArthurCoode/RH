@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Callbacks do serviço de escalas chegam sem sessão; a prova de origem é o HMAC.
+        $middleware->validateCsrfTokens(except: ['webhooks/solver/*']);
+
         $middleware->alias([
             'company' => SetCurrentCompany::class,
         ]);

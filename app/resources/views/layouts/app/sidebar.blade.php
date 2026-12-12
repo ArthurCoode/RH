@@ -14,6 +14,11 @@
                 <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
+                @can('viewAny', \App\Domain\Scheduling\Models\Schedule::class)
+                    <flux:sidebar.item icon="calendar-days" :href="route('schedules.index')" :current="request()->routeIs('schedules.*')" wire:navigate>
+                        Escala
+                    </flux:sidebar.item>
+                @endcan
                 @can('viewAny', \App\Domain\Employees\Models\Employee::class)
                     <flux:sidebar.item icon="user-group" :href="route('employees.index')" :current="request()->routeIs('employees.*')" wire:navigate>
                         Equipe

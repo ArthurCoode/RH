@@ -41,6 +41,16 @@
                     <dt class="text-ink-muted">Adicional de hora extra</dt>
                     <dd class="font-semibold text-ink">{{ $parameters->overtimePremiumPercent }}%</dd>
                 </div>
+                <div class="flex justify-between gap-4 px-4 py-3">
+                    <dt class="text-ink-muted">Descanso entre um dia e o seguinte</dt>
+                    <dd class="font-semibold text-ink">mínimo {{ Fmt::duration($ruleSet->interShiftRestMinutes()) }}</dd>
+                </div>
+                @foreach ($ruleSet->breaks() as $break)
+                    <div class="flex justify-between gap-4 px-4 py-3">
+                        <dt class="text-ink-muted">Intervalo para jornada acima de {{ Fmt::duration($break['above_minutes']) }}</dt>
+                        <dd class="font-semibold text-ink">{{ Fmt::duration($break['break_minutes']) }}</dd>
+                    </div>
+                @endforeach
             </dl>
 
             <div>

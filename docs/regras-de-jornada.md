@@ -3,7 +3,7 @@
 > ⚠️ **Status: PROVISÓRIO. Nenhum valor foi revisado por advogado trabalhista ou contador.**
 > Revisão jurídica: _pendente_ · Revisão contábil: _pendente_
 
-Este documento é a fonte de verdade das regras usadas pelo produto. O código lê os valores de `app/config/jornada.php`. Na Fase 2 eles migram para a tabela versionada `rule_sets`.
+Este documento é a fonte de verdade das regras usadas pelo produto. O código lê os valores de `app/config/jornada.php`, que viram versões imutáveis na tabela `rule_sets` com `php artisan regras:publicar-padrao`.
 
 | Regra | Valor atual | Base de referência | Observação |
 |---|---|---|---|
@@ -17,11 +17,12 @@ Este documento é a fonte de verdade das regras usadas pelo produto. O código l
 | Divisor mensal | jornada semanal × 5 | Prática da folha | 42h → 210; 40h → 200 |
 | Semanas por mês | 52/12 | Convenção do cálculo | |
 | Encargos (padrão do diagnóstico) | 30% | Estimativa (Simples Nacional, comércio) | O usuário pode alterar |
+| Descanso entre jornadas | mín. 11h (660 min) | CLT, art. 66 | Usado pelo gerador de escalas (Fase 3) |
+| Intervalo intrajornada | acima de 6h: 1h; acima de 4h até 6h: 15 min | CLT, art. 71 | Fica dentro do turno e não conta como trabalho |
 
 ## Ainda não modelado
 
-- Descanso entre jornadas (11h): CLT, art. 66.
-- Intervalo intrajornada: CLT, art. 71.
+- Descanso entre semanas (domingo → segunda de semanas diferentes): o gerador ainda olha uma semana por vez.
 - Adicional noturno e hora reduzida: CLT, art. 73.
 - Rodízio de domingos no comércio: Lei 10.101/2000 e convenções.
 - Regimes compensatórios por convenção ou acordo coletivo.
@@ -31,3 +32,4 @@ Este documento é a fonte de verdade das regras usadas pelo produto. O código l
 | Data | Mudança | Quem revisou |
 |---|---|---|
 | 2026-12-11 | Versão inicial, provisória | ninguém (pendente) |
+| 2026-12-12 | Versão 2: descanso entre jornadas e intervalo intrajornada | ninguém (pendente) |

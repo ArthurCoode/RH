@@ -44,6 +44,27 @@ return [
     // Constituição, art. 7º, XVI.
     'overtime_premium_percent' => 50,
 
+    // CLT, art. 66: descanso mínimo entre o fim de uma jornada e o início da próxima.
+    'inter_shift_rest_minutes' => 660,
+
+    // CLT, art. 71: trabalho ACIMA de above_minutes exige break_minutes de intervalo
+    // (acima de 6h: 1h; acima de 4h até 6h: 15 min). O intervalo não conta como trabalho.
+    'breaks' => [
+        ['above_minutes' => 360, 'break_minutes' => 60],
+        ['above_minutes' => 240, 'break_minutes' => 15],
+    ],
+
+    // Escolhas do produto para o gerador de escalas (NÃO são regras da lei).
+    'scheduling' => [
+        // Um turno pode começar a cada 30 min, a partir da abertura ou do fechamento.
+        'step_minutes' => 30,
+        // Durações de trabalho testadas, além da jornada normal e da normal com extras.
+        'work_lengths_minutes' => [240, 360, 420, 480],
+        // Tempo máximo de busca e tempo sem melhora antes de parar.
+        'spent_seconds' => 30,
+        'unimproved_seconds' => 5,
+    ],
+
     'diagnostic' => [
         // Encargos sobre a folha (FGTS, férias + 1/3, 13º, INSS patronal quando houver).
         // Ordem de grandeza: ~30% no Simples Nacional (comércio), ~70% no Lucro Presumido/Real.

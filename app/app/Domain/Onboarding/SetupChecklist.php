@@ -5,6 +5,7 @@ namespace App\Domain\Onboarding;
 use App\Domain\Companies\Models\Unit;
 use App\Domain\Coverage\Models\CoverageNeed;
 use App\Domain\Employees\Models\Employee;
+use App\Domain\Scheduling\Models\Shift;
 
 /**
  * Passos para a empresa chegar à primeira escala. Cada fase liga o seu passo
@@ -23,6 +24,7 @@ final class SetupChecklist
         $unitsWithCoverage = CoverageNeed::query()->distinct()->pluck('unit_id')->all();
         $pendingUnit = $units->first(fn (Unit $unit) => ! in_array($unit->id, $unitsWithCoverage, true));
         $activeEmployees = Employee::query()->active()->count();
+        $hasSchedule = Shift::query()->exists();
 
         return [
             new SetupStep(
@@ -61,9 +63,13 @@ final class SetupChecklist
             ),
             new SetupStep(
                 title: 'Gere a primeira escala',
-                description: 'Pronta em segundos, com duas folgas para cada pessoa.',
-                done: false,
-                available: false,
+                description: $hasSchedule
+                    ? 'Sua primeira escala está pronta. Gere as próximas semanas quando quiser.'
+                    : 'Pronta em segundos, com duas folgas para cada pessoa.',
+                done: $hasSchedule,
+                available: true,
+                href: route('schedules.index'),
+                action: $hasSchedule ? 'Ver escala' : 'Gerar escala',
             ),
         ];
     }

@@ -1,0 +1,88 @@
+{
+    "runId": "0b7c6f0e-6a53-4f43-9a55-3c1f2e9d8a10",
+    "event": "done",
+    "score": {
+        "hard": 0,
+        "medium": 0,
+        "soft": -3249,
+        "feasible": true
+    },
+    "assignments": [
+        {
+            "employeeId": 1,
+            "weekday": 1,
+            "start": 420,
+            "end": 984,
+            "breakMinutes": 60,
+            "workMinutes": 504
+        },
+        {
+            "employeeId": 3,
+            "weekday": 1,
+            "start": 576,
+            "end": 1140,
+            "breakMinutes": 60,
+            "workMinutes": 504
+        },
+        {
+            "employeeId": 2,
+            "weekday": 1,
+            "start": 720,
+            "end": 1095,
+            "breakMinutes": 15,
+            "workMinutes": 360
+        },
+        {
+            "employeeId": 1,
+            "weekday": 3,
+            "start": 420,
+            "end": 984,
+            "breakMinutes": 60,
+            "workMinutes": 504
+        },
+        {
+            "employeeId": 3,
+            "weekday": 3,
+            "start": 546,
+            "end": 1110,
+            "breakMinutes": 60,
+            "workMinutes": 504
+        },
+        {
+            "employeeId": 2,
+            "weekday": 3,
+            "start": 765,
+            "end": 1140,
+            "breakMinutes": 15,
+            "workMinutes": 360
+        },
+        {
+            "employeeId": 1,
+            "weekday": 6,
+            "start": 480,
+            "end": 780,
+            "breakMinutes": 15,
+            "workMinutes": 285
+        },
+        {
+            "employeeId": 2,
+            "weekday": 6,
+            "start": 480,
+            "end": 780,
+            "breakMinutes": 15,
+            "workMinutes": 285
+        },
+        {
+            "employeeId": 3,
+            "weekday": 6,
+            "start": 480,
+            "end": 780,
+            "breakMinutes": 15,
+            "workMinutes": 285
+        }
+    ],
+    "gaps": [],
+    "hardViolations": [],
+    "elapsedMs": 2807,
+    "error": null
+}

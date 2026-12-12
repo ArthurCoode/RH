@@ -20,6 +20,8 @@ final class DefaultRules
             'work_days_per_week' => (int) config('jornada.work_days_per_week'),
             'daily_overtime_max_minutes' => (int) config('jornada.daily_overtime_max_minutes'),
             'overtime_premium_percent' => (int) config('jornada.overtime_premium_percent'),
+            'inter_shift_rest_minutes' => (int) config('jornada.inter_shift_rest_minutes'),
+            'breaks' => config('jornada.breaks'),
         ];
     }
 

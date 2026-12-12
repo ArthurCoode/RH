@@ -11,7 +11,8 @@ Gestão de jornada e pessoas para pequenos negócios brasileiros. A porta de ent
 
 ```
 app/      Laravel 13 + Livewire 4 (produto)
-solver/   Java + Timefold (motor de escalas), a partir da Fase 3
+solver/   Java 21 + Timefold (motor de escalas)
+fixtures/ contrato JSON entre o app e o solver, lido pelos testes dos dois lados
 infra/    docker-compose do ambiente local
 docs/     plano, decisões e regras
 ```
@@ -22,6 +23,8 @@ docs/     plano, decisões e regras
 |---|---|
 | 0 — Fundação (Laravel, CI, empresas e isolamento) | feita |
 | 1 — Diagnóstico 5x2 público | feita, falta domínio e deploy |
-| 2 em diante | a fazer |
+| 2 — Cadastros (equipe, planilha, disponibilidade, cobertura, regras) | feita |
+| 3 — Motor de escalas ([`docs/fase-3.md`](docs/fase-3.md)) | feita |
+| 4 em diante | a fazer |
 
 > Ferramenta de planejamento. Não é orientação jurídica, trabalhista ou contábil.

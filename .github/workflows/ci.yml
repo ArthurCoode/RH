@@ -79,3 +79,27 @@ jobs:
 
       - name: Lint, static analysis and tests
         run: composer test
+
+  solver:
+    name: Solver (Java, Timefold)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: solver
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Tests (restrições, contrato e o cenário de 15 pessoas)
+        run: ./mvnw -B -q verify
