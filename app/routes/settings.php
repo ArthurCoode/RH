@@ -1,20 +1,17 @@
 <?php
 
-use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\Security;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', 'settings/profile');
+    Route::redirect('configuracoes', 'configuracoes/perfil');
 
-    Route::livewire('settings/profile', Profile::class)->name('profile.edit');
+    Route::livewire('configuracoes/perfil', Profile::class)->name('profile.edit');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::livewire('settings/appearance', Appearance::class)->name('appearance.edit');
-
-    Route::livewire('settings/security', Security::class)
+    Route::livewire('configuracoes/seguranca', Security::class)
         ->middleware([
             'password.confirm',
         ])

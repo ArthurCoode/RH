@@ -31,6 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property list<string>|null $dismissed_tutorials
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -51,7 +52,23 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'dismissed_tutorials' => 'array',
         ];
+    }
+
+    public function hasDismissedTutorial(string $name): bool
+    {
+        return in_array($name, $this->dismissed_tutorials ?? [], true);
+    }
+
+    public function dismissTutorial(string $name): void
+    {
+        $this->forceFill(['dismissed_tutorials' => array_values(array_unique([...$this->dismissed_tutorials ?? [], $name]))])->save();
+    }
+
+    public function reopenTutorial(string $name): void
+    {
+        $this->forceFill(['dismissed_tutorials' => array_values(array_diff($this->dismissed_tutorials ?? [], [$name]))])->save();
     }
 
     /**

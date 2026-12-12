@@ -11,17 +11,19 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    /* Escala usada pelo Flux em todas as telas: tons quentes da marca
+       (papel → tinta) em vez do cinza neutro do starter kit. */
+    --color-zinc-50: #faf8f4;
+    --color-zinc-100: #f3f0ea;
+    --color-zinc-200: #e4dfd6;
+    --color-zinc-300: #cfc9be;
+    --color-zinc-400: #9aa19d;
+    --color-zinc-500: #74807b;
+    --color-zinc-600: #5b6763;
+    --color-zinc-700: #434d4a;
+    --color-zinc-800: #2c3431;
+    --color-zinc-900: #1c2321;
+    --color-zinc-950: #111614;
 
     /* ── Marca RH na Mão ─────────────────────────────────────────
        Conceito: ferramenta de balcão — prática, confiável, papel e tinta.
@@ -60,13 +62,6 @@
     --color-accent-foreground: var(--color-white);
 }
 
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
-    }
-}
 
 @layer base {
 
@@ -75,7 +70,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-line, currentColor);
     }
 }
 

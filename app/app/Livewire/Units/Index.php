@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
-#[Title('Units')]
+#[Title('Unidades')]
 class Index extends Component
 {
     #[Validate('required|string|min:2|max:120')]

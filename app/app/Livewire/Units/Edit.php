@@ -9,7 +9,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
-#[Title('Edit unit')]
+#[Title('Editar unidade')]
 class Edit extends Component
 {
     public Unit $unit;

@@ -11,7 +11,7 @@ use Illuminate\Http\Response;
 class SeoFilesController extends Controller
 {
     /** Áreas logadas: não interessam a buscadores. */
-    private const array PRIVATE_PATHS = ['/dashboard', '/settings', '/units', '/login', '/register', '/forgot-password'];
+    private const array PRIVATE_PATHS = ['/painel', '/configuracoes', '/unidades', '/login', '/register', '/forgot-password'];
 
     /**
      * Robôs de IA liberados explicitamente. O "User-agent: *" já libera todos;

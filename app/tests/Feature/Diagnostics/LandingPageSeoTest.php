@@ -56,7 +56,7 @@ it('serves robots.txt with the sitemap on the app domain and private areas block
         ->assertOk()
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
         ->assertSee('Sitemap: '.route('sitemap'), false)
-        ->assertSee('Disallow: /dashboard', false)
+        ->assertSee('Disallow: /painel', false)
         ->assertSee('User-agent: GPTBot', false)
         ->assertSee('User-agent: ClaudeBot', false);
 });

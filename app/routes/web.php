@@ -19,10 +19,10 @@ Route::get('llms.txt', [SeoFilesController::class, 'llms'])->name('llms');
 // Área logada com empresa ativa. Toda rota aqui entra automaticamente no
 // teste de isolamento entre empresas (tests/Feature/Companies/TenantIsolationTest.php).
 Route::middleware(['auth', 'verified', 'company'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::view('painel', 'dashboard')->name('dashboard');
 
-    Route::livewire('units', Units\Index::class)->name('units.index');
-    Route::livewire('units/{unit}', Units\Edit::class)->name('units.edit');
+    Route::livewire('unidades', Units\Index::class)->name('units.index');
+    Route::livewire('unidades/{unit}', Units\Edit::class)->name('units.edit');
 });
 
 require __DIR__.'/settings.php';

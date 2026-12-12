@@ -11,7 +11,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Profile settings')]
+#[Title('Configurações de perfil')]
 class Profile extends Component
 {
     use ProfileValidationRules;
