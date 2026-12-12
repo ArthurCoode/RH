@@ -14,21 +14,8 @@
     $linkButton = 'rh-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-forest-700';
 @endphp
 
+{{-- Só a calculadora: o restante da página é estático e fica em pages/landing.blade.php. --}}
 <div>
-    {{-- Abertura --}}
-    <section class="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6 sm:pt-16">
-        <p class="rh-rise inline-flex items-center gap-2 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-sm font-medium text-forest-800">
-            <span class="size-1.5 rounded-full bg-cta" aria-hidden="true"></span>
-            EC 141/2026 · calculadora grátis, sem cadastro
-        </p>
-        <h1 class="rh-rise mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-forest-900 sm:text-5xl" style="animation-delay: 60ms">
-            Quantos funcionários você precisa na escala 5x2?
-        </h1>
-        <p class="rh-rise mt-4 max-w-2xl text-lg text-ink-muted" style="animation-delay: 120ms">
-            Responda 4 perguntas e veja na hora quantas pessoas faltam e quanto custa resolver.
-        </p>
-    </section>
-
     <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start">
         {{-- Formulário --}}
         <form class="space-y-8 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:col-span-7" wire:submit.prevent aria-label="Dados do diagnóstico">
@@ -328,19 +315,4 @@
         </aside>
     </div>
 
-    {{-- Perguntas frequentes --}}
-    <section class="mx-auto mt-20 max-w-3xl px-4 sm:px-6" aria-labelledby="faq-titulo">
-        <h2 id="faq-titulo" class="font-display text-2xl font-bold text-forest-900">Perguntas frequentes</h2>
-        <div class="mt-6 divide-y divide-line rounded-xl border border-line bg-surface">
-            @foreach ($faq as $item)
-                <details wire:ignore.self class="group p-5" wire:key="faq-{{ $loop->index }}">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-700">
-                        {{ $item['q'] }}
-                        <flux:icon.chevron-down variant="micro" class="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-                    </summary>
-                    <p class="mt-3 text-ink-muted">{{ $item['a'] }}</p>
-                </details>
-            @endforeach
-        </div>
-    </section>
 </div>

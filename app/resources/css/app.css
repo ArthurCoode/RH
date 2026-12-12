@@ -134,3 +134,26 @@ select:focus[data-flux-control] {
     }
 }
 
+
+/* Revelação ao rolar: só em navegadores com scroll-driven animations e sem
+   pedido de movimento reduzido. Nos demais, o conteúdo já aparece pronto. */
+@keyframes rh-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .rh-reveal {
+            animation: rh-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 35%;
+        }
+    }
+}

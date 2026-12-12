@@ -21,17 +21,6 @@ function simpleWeek(): array
     return $week;
 }
 
-it('renders the public page without login, with SEO metadata', function () {
-    $this->get(route('diagnostic'))
-        ->assertOk()
-        ->assertSee('Quantos funcionários você precisa na escala 5x2?')
-        ->assertSee('<title>'.e(Calculator::PAGE_TITLE).'</title>', false)
-        ->assertSee('<meta name="description"', false)
-        ->assertSee('<link rel="canonical" href="'.route('diagnostic').'"', false)
-        ->assertSee('"@type":"FAQPage"', false)
-        ->assertSee('Não é orientação jurídica');
-});
-
 it('shows a diagnosis for the default form', function () {
     Livewire::test(Calculator::class)
         ->assertSee('Seu diagnóstico')
@@ -204,10 +193,3 @@ it('does not let the client reset the sent flag', function () {
     Livewire::test(Calculator::class)
         ->set('leadSent', true);
 })->throws(CannotUpdateLockedPropertyException::class);
-
-it('publishes a sitemap with the diagnostic page', function () {
-    $this->get(route('sitemap'))
-        ->assertOk()
-        ->assertHeader('Content-Type', 'application/xml')
-        ->assertSee('<loc>'.route('diagnostic').'</loc>', false);
-});

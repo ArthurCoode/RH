@@ -18,7 +18,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Diagnóstico 5x2 público (Fase 1). Sem login, sem banco, exceto o lead opcional.
+ * Calculadora do diagnóstico 5x2, embutida na landing page (LandingPageController).
+ * Sem login, sem banco, exceto o lead opcional.
  *
  * Tudo que chega do navegador é tratado como não confiável: os arrays são
  * relidos campo a campo em buildInput() e validados pelo domínio.
@@ -28,34 +29,6 @@ class Calculator extends Component
     public const int MAX_BANDS_PER_DAY = 6;
 
     public const int LEADS_PER_HOUR_PER_IP = 5;
-
-    public const string PAGE_TITLE = 'Calculadora da escala 5x2: quantos funcionários você precisa | RH na Mão';
-
-    public const string PAGE_DESCRIPTION = 'Informe seu horário de funcionamento e sua equipe e veja, em 2 minutos, quantas pessoas faltam na escala 5x2 e quanto custa contratar, pagar hora extra ou mudar o horário. Grátis e sem cadastro.';
-
-    /**
-     * Perguntas frequentes: aparecem na página e nos dados estruturados (FAQPage).
-     *
-     * @var list<array{q: string, a: string}>
-     */
-    public const array FAQ = [
-        [
-            'q' => 'O que muda com a escala 5x2?',
-            'a' => 'A Emenda Constitucional 141/2026 encerra a escala 6x1: cada funcionário passa a ter duas folgas remuneradas por semana. A jornada semanal cai de 44 para 42 horas na vigência e depois para 40 horas, sem redução de salário. Convenções e acordos coletivos podem prever regimes diferentes.',
-        ],
-        [
-            'q' => 'Como a calculadora chega ao número de funcionários?',
-            'a' => 'Para cada dia, ela calcula quantas pessoas precisam trabalhar para cobrir as faixas que você informou sem passar da jornada diária. Depois, como cada pessoa trabalha no máximo 5 dias por semana, divide o total por 5. Também considera que ninguém trabalha duas vezes no mesmo dia. O resultado é um mínimo: a escala real pode precisar de um pouco mais por causa do encaixe dos turnos.',
-        ],
-        [
-            'q' => 'O resultado vale como orientação jurídica?',
-            'a' => 'Não. É uma estimativa para planejamento. Confirme as regras e os custos com seu contador e verifique a convenção coletiva da sua categoria.',
-        ],
-        [
-            'q' => 'Os dados que eu digito ficam guardados?',
-            'a' => 'Só se você pedir para guardar o diagnóstico informando seu e-mail. Nesse caso guardamos o e-mail e os números do diagnóstico, sem nome de funcionário. Você pode pedir a exclusão quando quiser.',
-        ],
-    ];
 
     public const string MODE_SIMPLE = 'simple';
 
@@ -255,26 +228,7 @@ class Calculator extends Component
         return view('livewire.diagnostic.calculator', [
             'weekdays' => Weekday::cases(),
             'stages' => LawStage::cases(),
-            'faq' => self::FAQ,
-        ])->layout('layouts.public', [
-            'title' => self::PAGE_TITLE,
-            'description' => self::PAGE_DESCRIPTION,
-            'canonical' => route('diagnostic'),
-            'jsonLd' => $this->faqJsonLd(),
         ]);
-    }
-
-    private function faqJsonLd(): string
-    {
-        return (string) json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'FAQPage',
-            'mainEntity' => array_map(fn (array $item) => [
-                '@type' => 'Question',
-                'name' => $item['q'],
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['a']],
-            ], self::FAQ),
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
     }
 
     /**
