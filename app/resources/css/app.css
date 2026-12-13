@@ -11,8 +11,6 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Escala usada pelo Flux em todas as telas: tons quentes da marca
-       (papel → tinta) em vez do cinza neutro do starter kit. */
     --color-zinc-50: #faf8f4;
     --color-zinc-100: #f3f0ea;
     --color-zinc-200: #e4dfd6;
@@ -25,9 +23,6 @@
     --color-zinc-900: #1c2321;
     --color-zinc-950: #111614;
 
-    /* ── Marca RH na Mão ─────────────────────────────────────────
-       Conceito: ferramenta de balcão — prática, confiável, papel e tinta.
-       Contraste: branco sobre forest-700 = 7,6:1; ink sobre cta = 9,4:1 (AA ok). */
     --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
     --color-forest-50: #eef7f3;
@@ -56,12 +51,10 @@
     --color-danger-soft: #fbeae3;
     --color-info: #2563eb;
 
-    /* Flux usa o "accent" em botões primários, foco e links. */
     --color-accent: var(--color-forest-700);
     --color-accent-content: var(--color-forest-700);
     --color-accent-foreground: var(--color-white);
 }
-
 
 @layer base {
 
@@ -87,10 +80,6 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
-
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
 
 /* ── Movimento ─────────────────────────────────────────────────
    Só transform e opacity (não causam reflow). Desligado com prefers-reduced-motion. */
@@ -128,7 +117,6 @@ select:focus[data-flux-control] {
         transform: none;
     }
 }
-
 
 /* Revelação ao rolar: só em navegadores com scroll-driven animations e sem
    pedido de movimento reduzido. Nos demais, o conteúdo já aparece pronto. */

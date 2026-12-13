@@ -89,7 +89,6 @@
         ]"
     />
 
-    {{-- O que falta para gerar --}}
     @unless ($ready)
         <div class="space-y-3">
             @unless ($readiness['coverage'])
@@ -113,7 +112,6 @@
         </div>
     @endunless
 
-    {{-- Painel de ação e status --}}
     <div
         class="rounded-2xl border border-line bg-surface p-5 sm:p-6"
         @if ($running) wire:poll.1s="refreshRun" @endif
@@ -198,7 +196,6 @@
         <flux:error name="publish" class="mt-3" />
     </div>
 
-    {{-- Desfazer e aviso logo depois de uma mudança --}}
     @if ($moveAlert !== [])
         <div wire:key="move-alert-{{ md5(implode('|', $moveAlert)) }}" class="rh-rise rounded-2xl border border-danger/40 bg-danger-soft p-4 text-sm text-ink" role="alert">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -223,7 +220,6 @@
     @endif
     <flux:error name="board" />
 
-    {{-- Conferência: regras obrigatórias, onde falta gente, avisos --}}
     @if ($panel['violations'] !== [] || $panel['gaps'] !== [] || $panel['warnings'] !== [])
         <div class="grid gap-4 lg:grid-cols-3" aria-label="Conferência da escala">
             @foreach ([
@@ -256,7 +252,6 @@
         </div>
     @endif
 
-    {{-- Grade --}}
     @if ($rows !== [])
         <div @class(['overflow-hidden rounded-2xl border border-line bg-surface transition-opacity', 'opacity-60' => $running && $run->progress_count === 0])>
             <div class="overflow-x-auto">
@@ -385,7 +380,6 @@
         </p>
     @endif
 
-    {{-- Versões publicadas --}}
     @if ($versions !== [])
         <section class="rounded-2xl border border-line bg-surface p-5" aria-labelledby="versoes">
             <h2 id="versoes" class="flex items-center gap-2 font-semibold text-ink"><flux:icon.archive-box variant="mini" class="text-forest-700" /> Versões publicadas</h2>
@@ -401,7 +395,6 @@
         </section>
     @endif
 
-    {{-- Painel de edição --}}
     <flux:modal name="editar-turno" flyout wire:model.self="editorOpen" class="w-full max-w-md">
         @if ($editorOpen)
             @php $preview = $this->editorPreview; @endphp

@@ -38,7 +38,6 @@
             <fieldset @disabled(! $canEdit) class="space-y-8">
                 @include('livewire.partials.coverage-editor', ['maxBands' => Coverage::MAX_BANDS_PER_DAY])
 
-                {{-- Competências obrigatórias (opcional) --}}
                 <fieldset class="space-y-3 border-t border-line pt-6">
                     <legend class="font-semibold text-ink">Precisa de alguém que saiba algo específico? <span class="font-normal text-ink-muted">(opcional)</span></legend>
                     <p class="text-sm text-ink-muted">Ex.: sempre que a loja estiver aberta, pelo menos 1 pessoa que saiba fazer caixa.</p>
@@ -82,7 +81,6 @@
             @endif
         </form>
 
-        {{-- Conta ao vivo --}}
         <aside class="space-y-4 lg:sticky lg:top-6 lg:col-span-4" aria-labelledby="conta-titulo">
             <div class="overflow-hidden rounded-2xl border border-line bg-surface transition-opacity" wire:loading.class="opacity-70">
                 <div class="bg-forest-700 px-5 py-4 text-white">

@@ -22,7 +22,6 @@
     />
 
     <div class="grid gap-6 lg:grid-cols-5">
-        {{-- Adicionar --}}
         <form wire:submit="add" class="space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:col-span-2">
             <fieldset class="space-y-2">
                 <legend class="text-sm font-semibold text-ink">Tipo</legend>
@@ -77,7 +76,6 @@
             <flux:button type="submit" variant="primary" icon="plus" class="w-full">Adicionar</flux:button>
         </form>
 
-        {{-- Semana --}}
         <div class="overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-3">
             <h2 class="border-b border-line px-5 py-3 font-semibold text-ink">Semana de {{ \Illuminate\Support\Str::before($employee->name, ' ') }}</h2>
             <ul class="divide-y divide-line">

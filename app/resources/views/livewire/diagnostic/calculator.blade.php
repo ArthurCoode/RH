@@ -14,14 +14,11 @@
     $linkButton = 'rh-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-forest-700';
 @endphp
 
-{{-- Só a calculadora: o restante da página é estático e fica em pages/landing.blade.php. --}}
 <div>
     <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start">
-        {{-- Formulário --}}
         <form class="space-y-8 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:col-span-7" wire:submit.prevent aria-label="Dados do diagnóstico">
             @include('livewire.partials.coverage-editor', ['maxBands' => Calculator::MAX_BANDS_PER_DAY])
 
-            {{-- Equipe --}}
             <fieldset wire:key="q-team" class="space-y-3">
                 <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">{{ $detailed ? 2 : 4 }}</span> Quantos funcionários você tem hoje?</legend>
                 <input type="number" min="0" max="1000" inputmode="numeric" class="{{ $inputBase }} max-w-32" wire:model.live.debounce.400ms="employees" aria-label="Funcionários hoje" />
@@ -60,7 +57,6 @@
             </details>
         </form>
 
-        {{-- Resultado: comanda de balcão --}}
         <aside class="lg:sticky lg:top-6 lg:col-span-5" aria-labelledby="resultado-titulo">
             <div class="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_0_#e4dfd6,0_12px_32px_-16px_rgba(15,92,77,0.25)] transition-opacity duration-200" wire:loading.class="opacity-70">
                 <div class="bg-forest-700 px-6 py-4 text-white">
@@ -68,7 +64,6 @@
                     <p class="text-sm text-forest-100">Atualiza enquanto você preenche</p>
                 </div>
 
-                {{-- Etapa da lei: 42h vale agora; 40h é a etapa final. --}}
                 <fieldset class="flex items-center justify-between gap-3 border-b border-line bg-forest-50 px-6 py-3">
                     <legend class="sr-only">Etapa da lei</legend>
                     <span class="text-sm font-medium text-forest-900" aria-hidden="true">Jornada semanal</span>
@@ -156,7 +151,6 @@
                     </a>
                 </div>
 
-                {{-- Lead --}}
                 <div class="border-t border-dashed border-line bg-paper/60 p-6">
                     @if ($leadSent)
                         <p wire:key="lead-ok" class="rh-rise flex items-start gap-2 text-sm text-success" role="status">

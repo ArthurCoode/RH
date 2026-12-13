@@ -6,7 +6,6 @@
     $inputBase, $questionTitle, $stepBadge e $linkButton.
 --}}
 @unless ($detailed)
-{{-- Modo rápido: 3 perguntas sobre o funcionamento --}}
 <fieldset wire:key="q-days" class="space-y-3">
     <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">1</span> Em quais dias você abre?</legend>
     <div class="flex flex-wrap gap-2">
@@ -66,7 +65,6 @@
     </button>
 </p>
 @else
-{{-- Modo detalhado: grade por dia e faixa --}}
 <fieldset wire:key="q-grid" class="space-y-4">
     <legend class="{{ $questionTitle }}"><span class="{{ $stepBadge }}">1</span> Horário e pessoas por faixa</legend>
     <div class="flex flex-wrap items-center justify-between gap-2">

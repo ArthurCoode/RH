@@ -30,7 +30,6 @@
 @endphp
 
 <x-layouts::public :title="$title" :description="$description" :canonical="$canonical" :og-image="$ogImage" :json-ld="$jsonLd">
-    {{-- Abertura --}}
     <section class="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
         <h1 class="rh-rise max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-forest-900 sm:text-5xl" style="animation-delay: 60ms">
             Quantos funcionários você precisa na escala 5x2?
@@ -49,12 +48,10 @@
         </ul>
     </section>
 
-    {{-- Diagnóstico 5x2 (único trecho interativo) --}}
     <section id="diagnostico" class="scroll-mt-24" aria-label="Diagnóstico 5x2">
         <livewire:diagnostic.calculator />
     </section>
 
-    {{-- O que muda: resposta direta, fácil de citar por buscadores e assistentes de IA --}}
     <section class="{{ $section }} mt-24" aria-labelledby="o-que-muda">
         <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div class="rh-reveal">
@@ -84,7 +81,6 @@
         </div>
     </section>
 
-    {{-- Como calcular: método e exemplo resolvido --}}
     <section class="{{ $section }} mt-24" aria-labelledby="como-calcular">
         <div class="rh-reveal max-w-3xl">
             <p class="{{ $eyebrow }}">Passo a passo</p>
@@ -117,7 +113,6 @@
         </div>
     </section>
 
-    {{-- Como funciona o produto --}}
     <section id="como-funciona" class="{{ $section }} mt-24" aria-labelledby="como-funciona-titulo">
         <div class="rh-reveal max-w-3xl">
             <p class="{{ $eyebrow }}">Do diagnóstico à escala pronta</p>
@@ -139,7 +134,6 @@
         </ol>
     </section>
 
-    {{-- Recursos --}}
     <section id="recursos" class="{{ $section }} mt-24" aria-labelledby="recursos-titulo">
         <div class="rh-reveal max-w-3xl">
             <p class="{{ $eyebrow }}">Recursos</p>
@@ -158,13 +152,11 @@
         </ul>
     </section>
 
-    {{-- Comparação --}}
     <section class="{{ $section }} mt-24" aria-labelledby="comparacao">
         <div class="rh-reveal max-w-3xl">
             <p class="{{ $eyebrow }}">Antes e depois</p>
             <h2 id="comparacao" class="{{ $h2 }}">Planilha e WhatsApp ou RH na Mão</h2>
         </div>
-        {{-- Celular: cartões empilhados, para a coluna do RH na Mão não ficar escondida numa rolagem lateral. --}}
         <ul class="mt-8 space-y-3 sm:hidden">
             @foreach ($comparison as [$task, $before, $after])
                 <li class="rounded-2xl border border-line bg-surface p-4">
@@ -200,7 +192,6 @@
         </div>
     </section>
 
-    {{-- Para quem --}}
     <section class="{{ $section }} mt-24" aria-labelledby="para-quem">
         <div class="rh-reveal max-w-3xl">
             <p class="{{ $eyebrow }}">Para quem</p>
@@ -217,7 +208,6 @@
         </ul>
     </section>
 
-    {{-- No roteiro --}}
     <section class="{{ $section }} mt-24" aria-labelledby="em-breve">
         <div class="rh-reveal rounded-3xl border border-line bg-surface p-6 sm:p-10">
             <p class="{{ $eyebrow }}">No roteiro</p>
@@ -241,7 +231,6 @@
         </div>
     </section>
 
-    {{-- Perguntas frequentes --}}
     <section id="perguntas" class="mx-auto mt-24 max-w-3xl scroll-mt-24 px-4 sm:px-6" aria-labelledby="faq-titulo">
         <p class="{{ $eyebrow }}">Perguntas frequentes</p>
         <h2 id="faq-titulo" class="{{ $h2 }}">Dúvidas sobre a escala 5x2</h2>
@@ -261,7 +250,6 @@
         </p>
     </section>
 
-    {{-- Chamada final --}}
     <section class="{{ $section }} mt-24 mb-24" aria-labelledby="chamada-final">
         <div class="rh-reveal relative overflow-hidden rounded-3xl bg-forest-900 px-6 py-12 text-center sm:px-12 sm:py-16">
             <div class="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-2 opacity-20" aria-hidden="true">

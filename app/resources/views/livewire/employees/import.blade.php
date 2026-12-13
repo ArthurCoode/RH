@@ -26,7 +26,6 @@
         ]"
     />
 
-    {{-- Etapas --}}
     <ol class="flex items-center gap-3 text-sm font-medium" aria-label="Etapas da importação">
         <li @class(['flex items-center gap-2', 'text-forest-800' => ! $inPreview, 'text-ink-muted' => $inPreview])>
             <span @class(['grid size-6 place-items-center rounded-full text-xs font-semibold', 'bg-forest-700 text-white' => ! $inPreview, 'bg-success-soft text-success' => $inPreview])>
@@ -93,7 +92,6 @@
             <flux:callout variant="danger" icon="exclamation-triangle" heading="{{ $preview['error'] }}" />
             <flux:button wire:click="backToInput" icon="arrow-left">Voltar e corrigir</flux:button>
         @else
-            {{-- Resumo --}}
             <div class="grid gap-3 sm:grid-cols-3" aria-live="polite">
                 <div class="rounded-xl border border-line bg-surface p-4">
                     <p class="text-sm text-ink-muted">Prontas para importar</p>

@@ -22,7 +22,6 @@
     </header>
 
     @if ($this->totalCount === 0)
-        {{-- Estado vazio: os dois caminhos para começar --}}
         <div class="rounded-2xl border border-dashed border-forest-200 bg-surface p-8 text-center sm:p-12">
             <span class="mx-auto grid size-12 place-items-center rounded-full bg-forest-50 text-forest-700">
                 <flux:icon.user-group />
@@ -38,7 +37,6 @@
             </div>
         </div>
     @else
-        {{-- Busca e filtros --}}
         <div class="flex flex-wrap items-end gap-3">
             <div class="min-w-56 flex-1">
                 <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Buscar por nome ou cargo" aria-label="Buscar por nome ou cargo" clearable />
@@ -128,7 +126,6 @@
         </div>
     @endif
 
-    {{-- Painel lateral: criar ou editar --}}
     <flux:modal name="employee-form" variant="flyout" class="w-full max-w-md">
         <form wire:submit="save" class="space-y-5">
             <div>
@@ -151,7 +148,6 @@
 
             <flux:input wire:model="weeklyHours" label="Horas por semana (contrato)" inputmode="decimal" description="Ex.: 42, 36 ou 36:30. Meio período também vale." required class="max-w-40" />
 
-            {{-- Competências: etiquetas criadas ao digitar --}}
             <flux:field>
                 <flux:label>Competências</flux:label>
                 <flux:description>O que a pessoa sabe fazer. Digite e tecle Enter.</flux:description>
