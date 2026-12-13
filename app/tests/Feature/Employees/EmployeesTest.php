@@ -36,7 +36,7 @@ it('adds a person with skills created on the fly and reused ignoring case', func
         ->set('roleTitle', 'Atendente')
         ->set('skillInput', 'caixa')
         ->call('addSkill')
-        ->set('skillInput', 'abertura') // digitado e não confirmado com Enter: entra ao salvar
+        ->set('skillInput', 'abertura')
         ->set('salary', '2.200,50')
         ->set('hiredOn', '2024-03-11')
         ->call('save')

@@ -24,7 +24,7 @@ it('keeps both stages consistent with the 5x2 (days × daily = weekly)', functio
 
 it('changes the result when the rule changes in config, with no code change', function () {
     $input = new DiagnosticInput(
-        [new CoverageBand(Weekday::Monday, 480, 1080, 1)], // 10 h com 1 pessoa
+        [new CoverageBand(Weekday::Monday, 480, 1080, 1)],
         1, 200_000, LawStage::FortyHours, 30,
     );
 

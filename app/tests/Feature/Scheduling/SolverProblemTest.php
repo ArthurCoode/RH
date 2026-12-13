@@ -9,9 +9,6 @@ use App\Domain\Scheduling\Models\Shift;
 use App\Domain\Scheduling\Solver\SolverProblem;
 use Illuminate\Support\Str;
 
-/**
- * Formato recursivo de um array JSON: só as chaves e os tipos, sem os valores.
- */
 function jsonShape(mixed $value): mixed
 {
     if (! is_array($value)) {
@@ -31,9 +28,6 @@ function jsonShape(mixed $value): mixed
     return $shape;
 }
 
-/**
- * Turno no domingo 13/12, na escala da semana anterior (07/12).
- */
 function lastSundayShift(Unit $unit, Employee $employee, int $end): void
 {
     $previous = Schedule::query()->firstOrCreate(['unit_id' => $unit->id, 'week_start' => '2026-12-07'], ['status' => 'draft']);
@@ -64,7 +58,6 @@ it('follows the contract the Java service reads (fixtures/solver/solve-request.e
     $problem = app(SolverProblem::class)->build($this->schedule, $this->run, app(CurrentRuleSet::class)->for($this->setup['company']->id));
     $fixture = json_decode((string) file_get_contents(base_path('../fixtures/solver/solve-request.example.json')), true);
 
-    // skillId é int na faixa de competência e null na faixa geral: compara a faixa com competência.
     $withSkill = collect($problem['demands'])->firstWhere('skillId', '!==', null);
     $fixtureWithSkill = collect($fixture['demands'])->firstWhere('skillId', '!==', null);
 
@@ -88,7 +81,7 @@ it('sends ids and numbers only, with the rules of the current rule set', functio
         ->and($problem['rules']['breaks'][0])->toBe(['aboveMinutes' => 360, 'breakMinutes' => 60])
         ->and($problem['shiftSettings']['workLengthsMinutes'])->toBe([240, 360, 420, 480, 504, 564, 624])
         ->and($problem['employees'])->toHaveCount(3)
-        ->and($problem['demands'])->toHaveCount(12) // 6 dias × (geral + caixa)
+        ->and($problem['demands'])->toHaveCount(12)
         ->and($json)->not->toContain('Pessoa 1');
 });
 

@@ -49,8 +49,6 @@ function companyScopedGetRoutes(): array
 it('protects every company route against cross-company access', function () {
     $companyB = Company::factory()->create(['trade_name' => 'EMPRESA-SECRETA-B']);
 
-    // Todos os dados de B existem ANTES de qualquer requisição: assim as rotas de
-    // lista também teriam o que vazar (um vazamento nelas exibiria o marcador).
     $recordsOfB = array_map(fn (Closure $factory) => $factory($companyB), resourceFactories());
 
     $userA = User::factory()->memberOf()->create();
@@ -73,7 +71,6 @@ it('protects every company route against cross-company access', function () {
         if ($parameters !== []) {
             expect($response->status())->toBe(404, "Rota [{$route->uri()}] encontrou um registro da empresa B (esperado 404 pelo escopo).");
         } else {
-            // Atalhos como /escala redirecionam: segue e confere a página de destino.
             if ($response->isRedirect()) {
                 $response = $this->actingAs($userA)->get((string) $response->headers->get('Location'));
             }

@@ -1,8 +1,5 @@
 <?php
 
-/**
- * As telas de entrada vêm logo depois da landing: nada de inglês do starter kit.
- */
 dataset('auth screens', [
     'login' => ['login', 'Entrar', ['Log in', 'Password', 'Remember me', 'Forgot your password']],
     'cadastro' => ['register', 'Nome do negócio', ['Create an account', 'Business name', 'Full name', 'Confirm password']],

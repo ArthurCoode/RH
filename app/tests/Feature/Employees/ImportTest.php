@@ -21,9 +21,9 @@ beforeEach(function () {
 it('imports the valid rows and shows what is wrong in the others', function () {
     $pasted = "Nome\tCargo\tHoras\tCompetências\n"
         ."Ana Souza\tAtendente\t42\tCaixa, Abertura\n"
-        ."B\tRepositor\t42\t\n"                // nome curto demais
-        ."Carla Dias\tCaixa\t99\tCaixa\n"     // horas acima do limite
-        ."Diego Lima\t\t\t\n";                  // sem horas: usa o padrão
+        ."B\tRepositor\t42\t\n"
+        ."Carla Dias\tCaixa\t99\tCaixa\n"
+        ."Diego Lima\t\t\t\n";
 
     $component = Livewire::test(Import::class)
         ->set('text', $pasted)

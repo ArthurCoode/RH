@@ -18,7 +18,7 @@ it('reads rows pasted from a spreadsheet, using the header to find the columns',
         ->and($sheet->rows[0]->weeklyHours)->toBe('42')
         ->and($sheet->rows[0]->skills)->toBe(['Caixa', 'Abertura'])
         ->and($sheet->rows[0]->line)->toBe(2)
-        ->and($sheet->rows[1]->line)->toBe(4); // a linha em branco conta: é a linha da planilha
+        ->and($sheet->rows[1]->line)->toBe(4);
 });
 
 it('uses the template order when there is no header', function () {

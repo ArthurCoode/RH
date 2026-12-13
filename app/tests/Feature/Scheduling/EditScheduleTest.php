@@ -23,10 +23,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
-/**
- * F4-E2 a E5: editar à mão, arrastar, desfazer, travar, conferir e publicar.
- * Semana de 14/12 (segunda). Cobertura: segunda a sábado, 07:00–19:00, 2 pessoas, 1 caixa.
- */
 beforeEach(function () {
     Carbon::setTestNow('2026-12-10 09:00:00');
     configureSolver();
@@ -52,13 +48,13 @@ function putShift(Unit $unit, Employee $employee, int $weekday, int $start, int 
 it('computes the mandatory break from the rules for a typed shift', function () {
     $breaks = BreakCalculator::for(app(CurrentRuleSet::class)->for($this->setup['company']->id));
 
-    expect($breaks->breakForSpan(540))->toBe(60)  // 09:00 de turno: 8 h + 1 h
-        ->and($breaks->breakForSpan(300))->toBe(15) // 05:00: 4 h 45 + 15 min
+    expect($breaks->breakForSpan(540))->toBe(60)
+        ->and($breaks->breakForSpan(300))->toBe(15)
         ->and($breaks->breakForSpan(240))->toBe(0);
 });
 
 it('warns before saving when a new shift breaks the 11 h rest, then saves it locked', function () {
-    putShift($this->unit, $this->ana, 1, 780, 1320); // segunda 13:00–22:00
+    putShift($this->unit, $this->ana, 1, 780, 1320);
 
     Livewire::test(Show::class, ['unit' => $this->unit])
         ->call('edit', $this->ana->id, 2)
@@ -173,7 +169,7 @@ it('cannot touch people from another company', function () {
 
 it('only publishes without broken mandatory rules, and freezes the version', function () {
     putShift($this->unit, $this->ana, 1, 780, 1320);
-    putShift($this->unit, $this->ana, 2, 420, 900); // 9 h de descanso
+    putShift($this->unit, $this->ana, 2, 420, 900);
 
     Livewire::test(Show::class, ['unit' => $this->unit])
         ->assertSee('Para publicar, corrija as regras obrigatórias quebradas')
@@ -203,7 +199,6 @@ it('only publishes without broken mandatory rules, and freezes the version', fun
         ->and(fn () => $version->update(['number' => 9]))->toThrow(LogicException::class)
         ->and(fn () => $version->delete())->toThrow(LogicException::class);
 
-    // Mexer depois de publicar: volta a rascunho, a versão 1 continua valendo.
     putShift($this->unit, $this->bia, 3, 420, 900);
 
     expect($schedule->fresh()->status)->toBe(ScheduleStatus::Draft)

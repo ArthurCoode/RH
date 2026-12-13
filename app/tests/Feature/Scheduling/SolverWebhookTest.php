@@ -17,8 +17,6 @@ use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 
 /**
- * Callback do serviço Java, assinado como o Java assina.
- *
  * @param  array<string, mixed>|string  $payload
  */
 function postSolverCallback(string $runId, array|string $payload, string $secret, ?int $timestamp = null): TestResponse
@@ -42,7 +40,6 @@ beforeEach(function () {
     $this->schedule = Schedule::query()->create(['unit_id' => $this->setup['unit']->id, 'week_start' => '2026-12-14', 'status' => 'draft']);
     $this->run = $this->schedule->runs()->create(['public_id' => (string) Str::uuid(), 'status' => RunStatus::Running, 'started_at' => now()]);
 
-    // O webhook chega sem empresa ativa, como em produção.
     app(CurrentCompany::class)->forget();
 });
 
@@ -169,7 +166,6 @@ it('records a failure reported by the service', function () {
 it('accepts a real callback produced by the Java service (fixtures/solver/callback-done.example.json)', function () {
     $payload = json_decode((string) file_get_contents(base_path('../fixtures/solver/callback-done.example.json')), true);
 
-    // O exemplo usa os ids 1, 2 e 3: troca pelas pessoas desta unidade.
     $ids = [1 => $this->ana->id, 2 => $this->bia->id, 3 => $this->caio->id];
     $payload['runId'] = $this->run->public_id;
     $payload['assignments'] = array_map(fn (array $item) => ['employeeId' => $ids[$item['employeeId']]] + $item, $payload['assignments']);
@@ -183,8 +179,6 @@ it('accepts a real callback produced by the Java service (fixtures/solver/callba
     $this->actingAs($this->setup['owner'])
         ->get(route('schedules.show', ['unit' => $this->setup['unit'], 'semana' => '2026-12-14']))
         ->assertOk()
-        // As pendências da escala gravada vêm do validador em PHP, contra a cobertura desta
-        // unidade (o exemplo foi gerado para outra cobertura): aqui só importa ter gravado.
         ->assertSee('Escala montada')
         ->assertSee('Gerar de novo')
         ->assertSee('Folga');
@@ -201,7 +195,6 @@ it('lists where coverage is missing in plain words, checked again in PHP', funct
     $this->actingAs($this->setup['owner'])
         ->get(route('schedules.show', ['unit' => $this->setup['unit'], 'semana' => '2026-12-14']))
         ->assertSee('Onde falta gente')
-        // Só a Ana trabalha, na segunda das 07:00 às 16:00; a unidade pede 2 pessoas das 07:00 às 19:00.
         ->assertSee('Segunda, das 07:00 às 16:00: faltou 1 pessoa.')
         ->assertSee('Segunda, das 16:00 às 19:00: faltou 2 pessoas.')
         ->assertSee('Terça, das 07:00 às 19:00: faltou 2 pessoas.');
@@ -233,7 +226,6 @@ it('keeps locked adjustments, replaces the rest and turns a published schedule b
     });
 
     postSolverCallback($this->run->public_id, solverResult($this->run->public_id, 'done', [
-        // O serviço devolve o travado igual; mesmo que viesse diferente, o gravado fica.
         ['employeeId' => $this->ana->id, 'weekday' => 1, 'start' => 420, 'end' => 960, 'breakMinutes' => 60, 'workMinutes' => 480],
         ['employeeId' => $this->bia->id, 'weekday' => 2, 'start' => 420, 'end' => 960, 'breakMinutes' => 60, 'workMinutes' => 480],
     ]), $this->secret)->assertNoContent();

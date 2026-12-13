@@ -7,12 +7,6 @@ use App\Livewire\Units\Coverage;
 use App\Models\User;
 use Livewire\Livewire;
 
-/*
-| Critério de pronto da Fase 2 (docs/fase-2.md): uma loja de 10 funcionários
-| é cadastrada em menos de 5 minutos. Este teste percorre o mesmo caminho que
-| a pessoa faria: criar a conta → horário e cobertura → colar 10 pessoas →
-| painel pronto para gerar a escala.
-*/
 it('takes a new 10-person store from sign up to ready-to-generate', function () {
     $this->post(route('register.store'), [
         'name' => 'Joana Souza',
@@ -32,7 +26,6 @@ it('takes a new 10-person store from sign up to ready-to-generate', function () 
 
     $unit = Unit::query()->sole();
 
-    // Horário: segunda a sábado, 7h às 19h, 3 pessoas ao mesmo tempo.
     $this->get(route('units.coverage', $unit))->assertOk();
     Livewire::test(Coverage::class, ['unit' => $unit])
         ->set('opensAt', '07:00')
@@ -41,7 +34,6 @@ it('takes a new 10-person store from sign up to ready-to-generate', function () 
         ->call('save')
         ->assertHasNoErrors();
 
-    // Equipe: 10 pessoas coladas da planilha.
     $names = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elaine', 'Fábio', 'Gabi', 'Hugo', 'Íris', 'João'];
     $pasted = "Nome\tCargo\tHoras\tCompetências\n".implode("\n", array_map(
         fn (string $name, int $i) => "{$name} Silva\tAtendente\t42\t".($i % 2 === 0 ? 'Caixa' : 'Estoque'),
@@ -62,7 +54,6 @@ it('takes a new 10-person store from sign up to ready-to-generate', function () 
         ->assertSee('4 de 5 concluídos')
         ->assertSee('Tudo pronto para a primeira escala');
 
-    // 6 dias × 12 h × 3 pessoas pede 6 pessoas na 5x2 (42h): as 10 bastam.
     Livewire::test(Coverage::class, ['unit' => $unit])
         ->assertSee('A equipe cadastrada é suficiente para este horário.');
 });

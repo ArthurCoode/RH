@@ -30,7 +30,7 @@ function hm(string $time): int
 
 /**
  * @param  list<Weekday>  $days
- * @param  list<array{string, string, int}>  $bands  [início, fim, pessoas]
+ * @param  list<array{string, string, int}>  $bands
  * @return list<CoverageBand>
  */
 function bands(array $days, array $bands): array
@@ -54,12 +54,6 @@ function diagnose(array $bands, int $employees, LawStage $stage = LawStage::Fort
     );
 }
 
-/*
-| Padaria, aberta todos os dias 06h–20h, 2 pessoas o tempo todo (40h):
-|   pessoa-minutos/dia = 480×2 + 360×2 = 1680; pico = 2
-|   pessoas/dia = max(2, ceil(1680/480)) = 4 → Σ 7 dias = 28
-|   necessários = max(ceil(28/5), 4) = 6
-*/
 function bakery(): array
 {
     return bands(Weekday::cases(), [['06:00', '14:00', 2], ['14:00', '20:00', 2]]);
@@ -76,17 +70,10 @@ it('computes the required team and hires for a bakery', function () {
 });
 
 it('prices the hire scenario with charges', function () {
-    // 1 × R$ 2.000,00 × 1,30
     expect(diagnose(bakery(), employees: 5)->hire->monthlyCostCents)->toBe(260_000);
 });
 
 it('finds the minimum overtime and prices it', function () {
-    /*
-    | Equipe 5 → 25 pessoas-dia. Teto diário 480+120=600 → pessoas/dia = max(2, ceil(1680/600)) = 3 → Σ 21.
-    | Sobram 4 pessoas-dia: 4 dias ficam com 4 pessoas (extra 0) e 3 dias com 3 pessoas
-    | (extra 1680 − 3×480 = 240). Total = 720 min/semana = 12 h.
-    | Custo: 12 h × (R$ 2.000 / 200 h) × 1,5 × 52/12 × 1,30 = R$ 1.014,00
-    */
     $overtime = diagnose(bakery(), employees: 5)->overtime;
 
     expect($overtime->viable)->toBeTrue()
@@ -95,11 +82,6 @@ it('finds the minimum overtime and prices it', function () {
 });
 
 it('finds how many opening hours to cut', function () {
-    /*
-    | Precisa cortar 28 − 25 = 3 pessoas-dia. Em cada dia, baixar de 4 para 3 pessoas
-    | corta 1680 − 3×480 = 240 pessoa-minutos = 120 min de loja (média de 2 pessoas).
-    | 3 dias × 120 = 360 min = 6 h por semana.
-    */
     $reduce = diagnose(bakery(), employees: 5)->reduceHours;
 
     expect($reduce->viable)->toBeTrue()
@@ -117,11 +99,6 @@ it('reports a covered team with zero-cost scenarios', function () {
 });
 
 it('needs more people at 40h than at 42h', function () {
-    /*
-    | Segunda a sábado: 06h–12h com 3 pessoas (1080) + 12h–19h48 com 2 (936) = 2016 pessoa-min.
-    | 42h (8h24 = 504/dia): ceil(2016/504) = 4/dia → Σ 24 → 5 pessoas.
-    | 40h (480/dia):        ceil(2016/480) = 5/dia → Σ 30 → 6 pessoas.
-    */
     $weekdays = array_slice(Weekday::cases(), 0, 6);
     $shop = bands($weekdays, [['06:00', '12:00', 3], ['12:00', '19:48', 2]]);
 
@@ -130,7 +107,6 @@ it('needs more people at 40h than at 42h', function () {
 });
 
 it('uses the peak floor when one day concentrates the demand', function () {
-    // Só domingo, 10 pessoas: o piso por dias daria ceil(10/5) = 2, mas ninguém trabalha 2x no mesmo dia.
     $result = diagnose(bands([Weekday::Sunday], [['08:00', '16:00', 10]]), employees: 3);
 
     expect($result->requiredEmployees)->toBe(10)
@@ -140,11 +116,6 @@ it('uses the peak floor when one day concentrates the demand', function () {
 });
 
 it('marks overtime infeasible beyond the daily overtime limit', function () {
-    /*
-    | 1 funcionário, segunda a sexta 08h–19h (660 min) com 1 pessoa.
-    | Hora extra: 660 > 480 + 120 → inviável.
-    | Reduzir: cada dia precisa cair para 480 → corta 180 min × 5 dias = 900 min.
-    */
     $weekdays = array_slice(Weekday::cases(), 0, 5);
     $result = diagnose(bands($weekdays, [['08:00', '19:00', 1]]), employees: 1);
 

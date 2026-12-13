@@ -2,10 +2,6 @@
 
 use App\Http\Controllers\LandingPageController;
 
-/**
- * Landing page pública: conteúdo de venda, metadados para o Google e arquivos
- * para buscadores e assistentes de IA.
- */
 it('renders the landing page without login, with the calculator and product sections', function () {
     $this->get(route('diagnostic'))
         ->assertOk()
@@ -45,7 +41,6 @@ it('publishes structured data that matches the visible content', function () {
     $faq = collect($data['@graph'])->firstWhere('@type', 'FAQPage');
     expect($faq['mainEntity'])->toHaveCount(count(LandingPageController::FAQ));
 
-    // Toda pergunta marcada também precisa estar visível na página.
     foreach (LandingPageController::FAQ as $item) {
         expect($html)->toContain(e($item['q']));
     }

@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
-/**
- * Semana simples: segunda a sexta, 08h–16h com 2 pessoas (960 pessoa-min/dia).
- * 40h: ceil(960/480) = 2 pessoas/dia → Σ 10 → 2 funcionários.
- */
 function simpleWeek(): array
 {
     $week = [];
@@ -61,7 +57,6 @@ it('survives tampered payloads from the browser', function () {
 });
 
 it('starts in quick mode with four questions and a shortfall', function () {
-    // Seg–Sáb, 08h–18h, 3 pessoas: ceil(1800/504) = 4 por dia → Σ 24 → 5 funcionários; tem 4.
     Livewire::test(Calculator::class)
         ->assertSet('mode', Calculator::MODE_SIMPLE)
         ->assertSee('Em quais dias você abre?')
@@ -71,7 +66,6 @@ it('starts in quick mode with four questions and a shortfall', function () {
 });
 
 it('recalculates quick mode as days, hours and people change', function () {
-    // Seg–Sex, 08h–16h, 2 pessoas na etapa de 40h: 2 funcionários.
     Livewire::test(Calculator::class)
         ->set('stage', '40h')
         ->call('toggleOpenDay', 6)

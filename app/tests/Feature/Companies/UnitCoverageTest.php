@@ -34,7 +34,7 @@ it('saves the quick mode as one band per open day and reloads it the same way', 
 
     $needs = CoverageNeed::query()->orderBy('weekday')->get();
 
-    expect($needs)->toHaveCount(6) // segunda a sábado, o padrão
+    expect($needs)->toHaveCount(6)
         ->and($needs->first()?->start_minute)->toBe(420)
         ->and($needs->first()?->end_minute)->toBe(1140)
         ->and($needs->first()?->min_people)->toBe(2);
@@ -66,7 +66,6 @@ it('shows live how many people the 5x2 needs against the active team', function 
     Employee::factory()->for($this->unit)->count(2)->create();
     Employee::factory()->for($this->unit)->inactive()->create();
 
-    // 6 dias × 10 h × 3 pessoas: 4 pessoas por dia; 24 pessoas-dia / 5 = 5 pessoas.
     Livewire::test(Coverage::class, ['unit' => $this->unit])
         ->set('opensAt', '08:00')
         ->set('closesAt', '18:00')

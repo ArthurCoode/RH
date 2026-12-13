@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    Carbon::setTestNow('2026-12-10 09:00:00'); // quinta: a próxima semana começa em 14/12
+    Carbon::setTestNow('2026-12-10 09:00:00');
     $this->secret = configureSolver();
     $this->setup = companyReadyToSchedule();
     $this->actingAs($this->setup['owner']);
@@ -162,7 +162,6 @@ it('checks the stored schedule in PHP and explains each broken rule by name', fu
     $ana->update(['name' => 'Ana']);
     $schedule = Schedule::query()->create(['unit_id' => $this->setup['unit']->id, 'week_start' => '2026-12-14', 'status' => 'draft']);
 
-    // Fecha segunda (13:00-22:00) e abre terça (07:00-15:00): 9 h de descanso.
     Shift::query()->create(['schedule_id' => $schedule->id, 'employee_id' => $ana->id, 'date' => '2026-12-14', 'start_minute' => 780, 'end_minute' => 1320, 'break_minutes' => 60, 'source' => 'manual']);
     Shift::query()->create(['schedule_id' => $schedule->id, 'employee_id' => $ana->id, 'date' => '2026-12-15', 'start_minute' => 420, 'end_minute' => 900, 'break_minutes' => 60, 'source' => 'manual']);
 
