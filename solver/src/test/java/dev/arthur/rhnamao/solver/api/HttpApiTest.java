@@ -23,9 +23,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * Ponta a ponta dentro do Java: um "Laravel falso" recebe os callbacks assinados.
- */
 class HttpApiTest {
 
     static final String SECRET = "segredo-de-teste-com-mais-de-32-caracteres";
@@ -102,7 +99,6 @@ class HttpApiTest {
         var response = signedPost("/solve", body);
         assertThat(response.statusCode()).isEqualTo(202);
 
-        // O mesmo run duas vezes ao mesmo tempo é recusado.
         assertThat(signedPost("/solve", body).statusCode()).isEqualTo(409);
 
         assertThat(done.await(30, TimeUnit.SECONDS)).as("callback final recebido").isTrue();
@@ -115,7 +111,6 @@ class HttpApiTest {
         assertThat(last.get("assignments").size()).isPositive();
         assertThat(last.get("hardViolations").size()).isZero();
         assertThat(signaturesValid).isNotEmpty().allMatch(Boolean::booleanValue);
-        // Nenhum progresso depois do final.
         assertThat(received.stream().filter(json -> "done".equals(json.get("event").asText())).count()).isEqualTo(1);
     }
 

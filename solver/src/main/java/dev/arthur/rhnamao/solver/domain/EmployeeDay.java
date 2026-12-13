@@ -22,14 +22,12 @@ public class EmployeeDay {
 
     private int weekday;
 
-    /** Turnos possíveis para esta pessoa neste dia (já sem os que batem em indisponibilidade). */
     @ValueRangeProvider(id = "shiftOptions")
     private List<ShiftOption> options;
 
     @PlanningVariable(valueRangeProviderRefs = "shiftOptions", allowsUnassigned = true)
     private ShiftOption shift;
 
-    /** Ajuste manual travado pelo gestor: o solver não muda este dia. */
     @PlanningPin
     private boolean pinned;
 
@@ -48,7 +46,6 @@ public class EmployeeDay {
         this.shift = shift;
     }
 
-    /** Dia travado: a única opção é o turno que o gestor escolheu. */
     public static EmployeeDay pinned(Employee employee, int weekday, ShiftOption shift) {
         var day = new EmployeeDay(employee, weekday, List.of(shift), shift);
         day.pinned = true;
@@ -73,7 +70,6 @@ public class EmployeeDay {
                 && employee.hasSkill(slot.skillId());
     }
 
-    /** Minutos do turno em horário marcado como "não pode". */
     public int unavailableMinutes() {
         return shift == null ? 0 : employee.unavailableMinutes(weekday, shift);
     }

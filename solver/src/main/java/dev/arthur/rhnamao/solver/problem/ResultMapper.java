@@ -10,10 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-/**
- * Converte a solução do Timefold no formato do callback: turnos, buracos de cobertura
- * (pedaços de 15 min juntados em faixas) e pontuação.
- */
 public final class ResultMapper {
 
     private ResultMapper() {

@@ -23,10 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Coordena os runs: valida, monta o problema, resolve em segundo plano e manda o
- * progresso (no máximo um a cada PROGRESS_INTERVAL) e o resultado final por callback.
- */
 public class SolveService implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(SolveService.class);
@@ -48,10 +44,6 @@ public class SolveService implements AutoCloseable {
         this.sender = sender;
     }
 
-    /**
-     * @throws dev.arthur.rhnamao.solver.problem.InvalidProblem pedido inválido
-     * @throws IllegalStateException run com o mesmo id em andamento
-     */
     public void start(SolveRequest request) {
         RequestValidator.validate(request);
         WeekSchedule problem = ProblemFactory.create(request);
@@ -78,7 +70,6 @@ public class SolveService implements AutoCloseable {
                 .run();
     }
 
-    /** Pede para parar antes do tempo; o resultado final ainda é enviado. */
     public boolean stop(String runId) {
         if (!runs.containsKey(runId)) {
             return false;

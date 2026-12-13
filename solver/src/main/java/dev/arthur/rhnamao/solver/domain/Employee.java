@@ -3,12 +3,6 @@ package dev.arthur.rhnamao.solver.domain;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Fato do problema: quem pode trabalhar. Só ids e números; o nome fica no Laravel.
- *
- * previousSundayEnd: a que horas a pessoa saiu no domingo da semana anterior (minutos desde
- * 00:00), ou null se folgou. Serve para o descanso de domingo para segunda.
- */
 public record Employee(
         long id,
         int contractWeeklyMinutes,
@@ -32,12 +26,10 @@ public record Employee(
         return skillId == null || skillIds.contains(skillId);
     }
 
-    /** Horas que o contrato cobre sem hora extra: o menor entre o contrato e o limite legal. */
     public int baseWeeklyMinutes(Rules rules) {
         return Math.min(contractWeeklyMinutes, rules.weeklyMaxMinutes());
     }
 
-    /** Minutos do turno que caem em períodos em que a pessoa não pode trabalhar. */
     public int unavailableMinutes(int weekday, ShiftOption shift) {
         return unavailable.stream()
                 .filter(window -> window.weekday() == weekday)
@@ -45,10 +37,6 @@ public record Employee(
                 .sum();
     }
 
-    /**
-     * Minutos do turno fora do horário preferido. Só vale para dias em que a pessoa
-     * marcou alguma preferência; nos outros dias, qualquer horário serve.
-     */
     public int minutesOutsidePreferred(int weekday, ShiftOption shift) {
         List<TimeWindow> sameDay = preferred.stream()
                 .filter(window -> window.weekday() == weekday)

@@ -68,7 +68,6 @@ public final class Signature {
         byte[] expected = sign(timestamp, body).getBytes(StandardCharsets.UTF_8);
         byte[] given = signatureHeader.trim().getBytes(StandardCharsets.UTF_8);
 
-        // Comparação em tempo constante: não revela quantos caracteres batem.
         return MessageDigest.isEqual(expected, given);
     }
 }

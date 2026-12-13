@@ -15,10 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * F4-E4: "gerar de novo mantendo os meus ajustes". Turnos travados entram prontos e o
- * solver completa o resto; o descanso de domingo para segunda olha a semana anterior.
- */
 class PinnedShiftsTest {
 
     static SolveRequest withPinsAndPreviousWeek(List<SolveRequest.PinnedShift> pins, long tiredEmployee, int leftSundayAt) {
@@ -34,7 +30,6 @@ class PinnedShiftsTest {
 
     @Test
     void pinnedDayEntersReadyEvenOutsideOpeningHours() {
-        // Domingo não tem cobertura das 18h; mesmo assim o gestor travou um turno ali.
         var pin = new SolveRequest.PinnedShift(1, 7, 900, 1200, 15);
         var schedule = ProblemFactory.create(withPinsAndPreviousWeek(List.of(pin), -1, 0));
 
@@ -53,7 +48,6 @@ class PinnedShiftsTest {
         var pins = List.of(
                 new SolveRequest.PinnedShift(1, 1, 420, 900, 60),
                 new SolveRequest.PinnedShift(3, 3, 720, 1260, 60));
-        // A pessoa 2 saiu à meia-noite no domingo anterior: na segunda, só depois das 11:00.
         var request = withPinsAndPreviousWeek(pins, 2, 1440);
 
         var config = new SolverConfig()

@@ -72,7 +72,7 @@ public class CallbackSender implements AutoCloseable {
                 }
                 LOG.warn("Callback do run {} respondeu {}", runId, response.statusCode());
                 if (response.statusCode() < 500) {
-                    return; // 4xx não melhora tentando de novo.
+                    return;
                 }
             } catch (IOException exception) {
                 LOG.warn("Callback do run {} falhou: {}", runId, exception.getMessage());
@@ -92,7 +92,6 @@ public class CallbackSender implements AutoCloseable {
         }
     }
 
-    /** Espera os envios pendentes (usado nos testes e no desligamento). */
     public void flush(Duration timeout) {
         var done = executor.submit(() -> { });
         try {

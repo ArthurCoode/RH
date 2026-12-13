@@ -57,9 +57,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
         };
     }
 
-    // ---------------------------------------------------------------- hard
-
-    /** Turno em horário marcado como "não pode". Penaliza pelos minutos em conflito. */
     Constraint unavailable(ConstraintFactory factory) {
         return working(factory)
                 .filter(day -> day.unavailableMinutes() > 0)
@@ -67,7 +64,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(UNAVAILABLE);
     }
 
-    /** Jornada do dia acima do normal + hora extra permitida. */
     Constraint dailyMaximum(ConstraintFactory factory) {
         return working(factory)
                 .join(Rules.class)
@@ -76,7 +72,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(DAILY_MAXIMUM);
     }
 
-    /** Na 5x2: no máximo 5 dias trabalhados (2 de repouso). Penaliza por dia a mais. */
     Constraint weeklyRestDays(ConstraintFactory factory) {
         return working(factory)
                 .groupBy(EmployeeDay::getEmployee, count())
@@ -114,8 +109,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(REST_AFTER_PREVIOUS_WEEK);
     }
 
-    // -------------------------------------------------------------- medium
-
     /**
      * Cada pedaço de faixa precisa de N pessoas presentes (com a competência, quando houver).
      * Penaliza em pessoa-minutos que faltaram: 1 pessoa a menos por 15 min = 15.
@@ -134,9 +127,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(MINIMUM_COVERAGE);
     }
 
-    // ---------------------------------------------------------------- soft
-
-    /** Minutos na semana acima do contrato (ou do limite legal, o que for menor). */
     Constraint weeklyOvertime(ConstraintFactory factory) {
         return working(factory)
                 .groupBy(EmployeeDay::getEmployee, sum(EmployeeDay::workMinutes))
@@ -147,7 +137,6 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(WEEKLY_OVERTIME);
     }
 
-    /** Minutos no dia acima da jornada normal. */
     Constraint dailyOvertime(ConstraintFactory factory) {
         return working(factory)
                 .join(Rules.class)
@@ -172,15 +161,12 @@ public class ScheduleConstraintProvider implements ConstraintProvider {
                 .asConstraint(UNUSED_CONTRACT_HOURS);
     }
 
-    /** Minutos de turno fora do horário que a pessoa prefere naquele dia. */
     Constraint outsidePreferredHours(ConstraintFactory factory) {
         return working(factory)
                 .filter(day -> day.minutesOutsidePreferred() > 0)
                 .penalize(HardMediumSoftScore.ofSoft(PREFERENCE_WEIGHT), EmployeeDay::minutesOutsidePreferred)
                 .asConstraint(OUTSIDE_PREFERRED_HOURS);
     }
-
-    // ------------------------------------------------------------- helpers
 
     private static ai.timefold.solver.core.api.score.stream.uni.UniConstraintStream<EmployeeDay> working(
             ConstraintFactory factory) {

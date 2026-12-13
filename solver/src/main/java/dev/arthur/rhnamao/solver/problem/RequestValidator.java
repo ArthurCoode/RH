@@ -8,10 +8,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Valida o pedido antes de gastar CPU. Limites de tamanho protegem o serviço de um
- * problema gigante por engano.
- */
 public final class RequestValidator {
 
     public static final int MAX_EMPLOYEES = 200;
@@ -94,7 +90,6 @@ public final class RequestValidator {
         }
     }
 
-    /** Turnos travados: de pessoas do pedido, um por pessoa por dia, dentro do dia. */
     private static void validatePinned(SolveRequest request, List<String> errors) {
         Set<Long> ids = request.employees() == null ? Set.of()
                 : request.employees().stream().map(SolveRequest.EmployeeInput::id).collect(Collectors.toSet());

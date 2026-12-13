@@ -23,7 +23,6 @@ public record Rules(
         return dailyNormalMaxMinutes + dailyOvertimeMaxMinutes;
     }
 
-    /** Pausa obrigatória para uma jornada de workMinutes (a maior regra que se aplica). */
     public int breakFor(int workMinutes) {
         return breaks.stream()
                 .filter(rule -> workMinutes > rule.aboveMinutes())

@@ -18,7 +18,6 @@ public record ShiftOption(int start, int end, int breakMinutes) {
         return spanMinutes() - breakMinutes;
     }
 
-    /** A pessoa está na loja durante todo o intervalo [from, to)? */
     public boolean covers(int from, int to) {
         return start <= from && end >= to;
     }

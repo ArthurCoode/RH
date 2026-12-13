@@ -14,11 +14,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Cada restrição testada sozinha, com um caso que passa e um que viola.
- * penalizesBy confere o tamanho da violação (minutos, dias...), antes do peso da restrição.
- * Números das regras: os do padrão provisório (42h, 8h24/dia, 2h extra, 11h de descanso).
- */
 class ScheduleConstraintProviderTest {
 
     static final Rules RULES = new Rules(2520, 504, 120, 5, 660,
@@ -80,7 +75,6 @@ class ScheduleConstraintProviderTest {
 
         @Test
         void workAboveNormalPlusOvertimeIsPenalized() {
-            // 11h de trabalho (12h com pausa) > 8h24 + 2h = 10h24 → 36 min acima.
             verifier.verifyThat(ScheduleConstraintProvider::dailyMaximum)
                     .given(RULES, day(employee(1), shift(1, "07:00", "19:00", 60)))
                     .penalizesBy(36);
@@ -132,7 +126,6 @@ class ScheduleConstraintProviderTest {
         @Test
         void closingThenOpeningTheNextDayIsPenalizedByMissingRest() {
             var ana = employee(1);
-            // Sai 22:00, volta 07:00: 9h de descanso, faltam 2h (120 min).
             verifier.verifyThat(ScheduleConstraintProvider::restBetweenShifts)
                     .given(RULES, day(ana, shift(1, "13:00", "22:00", 60)), day(ana, shift(2, "07:00", "16:00", 60)))
                     .penalizesBy(120);
@@ -168,7 +161,6 @@ class ScheduleConstraintProviderTest {
 
         @Test
         void closingLastSundayThenOpeningMondayIsPenalized() {
-            // Saiu 22:00 no domingo anterior, entra 07:00 na segunda: faltam 2h.
             verifier.verifyThat(ScheduleConstraintProvider::restAfterPreviousWeek)
                     .given(RULES, day(leftSundayAt(1, "22:00"), shift(1, "07:00", "16:00", 60)))
                     .penalizesBy(120);
@@ -191,7 +183,6 @@ class ScheduleConstraintProviderTest {
         @Test
         void missingPeopleArePenalizedInPersonMinutes() {
             var slot = new CoverageSlot("1-420-435-all", 1, 420, 435, null, 2);
-            // Ninguém presente: faltam 2 pessoas × 15 min.
             verifier.verifyThat(ScheduleConstraintProvider::minimumCoverage)
                     .given(slot, off(employee(1), 1))
                     .penalizesBy(30);
@@ -235,23 +226,22 @@ class ScheduleConstraintProviderTest {
 
         @Test
         void weeklyMinutesAboveTheContractArePenalized() {
-            var partTime = new Employee(1, 600, Set.of(), List.of(), List.of()); // 10h por semana
+            var partTime = new Employee(1, 600, Set.of(), List.of(), List.of());
             verifier.verifyThat(ScheduleConstraintProvider::weeklyOvertime)
                     .given(RULES,
-                            day(partTime, shift(1, "08:00", "14:15", 15)), // 6h
-                            day(partTime, shift(2, "08:00", "14:15", 15))) // 6h
+                            day(partTime, shift(1, "08:00", "14:15", 15)),
+                            day(partTime, shift(2, "08:00", "14:15", 15)))
                     .penalizesBy(120);
         }
 
         @Test
         void contractAboveTheLegalLimitStillUsesTheLegalLimit() {
-            var oldContract = new Employee(1, 2640, Set.of(), List.of(), List.of()); // 44h
+            var oldContract = new Employee(1, 2640, Set.of(), List.of(), List.of());
             var week = new java.util.ArrayList<Object>();
             week.add(RULES);
             for (int weekday = 1; weekday <= 5; weekday++) {
-                week.add(day(oldContract, shift(weekday, "07:00", "16:48", 60))); // 8h48 × 5 = 44h
+                week.add(day(oldContract, shift(weekday, "07:00", "16:48", 60)));
             }
-            // 44h − 42h = 120 min acima do limite semanal.
             verifier.verifyThat(ScheduleConstraintProvider::weeklyOvertime)
                     .given(week.toArray())
                     .penalizesBy(120);
@@ -260,7 +250,7 @@ class ScheduleConstraintProviderTest {
         @Test
         void dailyMinutesAboveTheNormalArePenalized() {
             verifier.verifyThat(ScheduleConstraintProvider::dailyOvertime)
-                    .given(RULES, day(employee(1), shift(1, "07:00", "17:24", 60))) // 9h24 = 1h acima
+                    .given(RULES, day(employee(1), shift(1, "07:00", "17:24", 60)))
                     .penalizesBy(60);
 
             verifier.verifyThat(ScheduleConstraintProvider::dailyOvertime)
@@ -274,7 +264,7 @@ class ScheduleConstraintProviderTest {
 
         @Test
         void personWithoutAnyShiftWastesTheWholeContract() {
-            var ana = new Employee(1, 1200, Set.of(), List.of(), List.of()); // 20h
+            var ana = new Employee(1, 1200, Set.of(), List.of(), List.of());
             verifier.verifyThat(ScheduleConstraintProvider::unusedContractHours)
                     .given(RULES, ana, off(ana, 1))
                     .penalizesBy(1200);
@@ -284,7 +274,7 @@ class ScheduleConstraintProviderTest {
         void partiallyUsedContract() {
             var ana = new Employee(1, 1200, Set.of(), List.of(), List.of());
             verifier.verifyThat(ScheduleConstraintProvider::unusedContractHours)
-                    .given(RULES, ana, day(ana, shift(1, "08:00", "17:00", 60))) // 8h
+                    .given(RULES, ana, day(ana, shift(1, "08:00", "17:00", 60)))
                     .penalizesBy(720);
         }
     }

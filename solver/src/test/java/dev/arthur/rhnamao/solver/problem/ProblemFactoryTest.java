@@ -30,9 +30,7 @@ class ProblemFactoryTest {
         var schedule = ProblemFactory.create(request);
 
         assertThat(schedule.getEmployees()).hasSize(3);
-        // 3 pessoas × 3 dias com cobertura.
         assertThat(schedule.getDays()).hasSize(9);
-        // 12h de faixa = 48 pedaços; duas faixas na segunda (geral + caixa), uma na quarta, 5h no sábado.
         assertThat(schedule.getSlots()).hasSize(48 + 48 + 48 + 20);
     }
 
@@ -54,8 +52,8 @@ class ProblemFactoryTest {
             assertThat(option.end()).isLessThanOrEqualTo(1140);
             assertThat(option.breakMinutes()).isEqualTo(60);
         });
-        assertThat(options).contains(new ShiftOption(420, 960, 60)); // abre 07:00
-        assertThat(options).contains(new ShiftOption(600, 1140, 60)); // fecha 19:00
+        assertThat(options).contains(new ShiftOption(420, 960, 60));
+        assertThat(options).contains(new ShiftOption(600, 1140, 60));
     }
 
     @Test
@@ -70,7 +68,6 @@ class ProblemFactoryTest {
         var settings = new SolveRequest.ShiftSettings(30, List.of(480));
         assertThat(ProblemFactory.optionsForDay(480, 720, RULES, settings))
                 .containsExactly(new ShiftOption(480, 720, 0));
-        // 6h de loja: 5h45 de trabalho + 15 min de pausa.
         assertThat(ProblemFactory.optionsForDay(480, 840, RULES, settings))
                 .containsExactly(new ShiftOption(480, 840, 15));
     }
@@ -83,7 +80,6 @@ class ProblemFactoryTest {
                 .findFirst()
                 .orElseThrow();
 
-        // Não pode das 07:00 às 12:00: todo turno possível começa às 12:00 ou depois.
         assertThat(mondayOfEmployee2.getOptions()).allSatisfy(option -> assertThat(option.start()).isGreaterThanOrEqualTo(720));
     }
 

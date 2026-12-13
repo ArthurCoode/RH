@@ -127,7 +127,6 @@ class SharedRuleCasesTest {
         return SolverApplication.objectMapper().readValue(Files.readAllBytes(file), RuleCase.class);
     }
 
-    /** Cada turno vira um EmployeeDay com uma única opção: a solução já pronta. */
     private static WeekSchedule schedule(RuleCase ruleCase) {
         Map<Long, Employee> employees = new LinkedHashMap<>();
         for (var input : ruleCase.employees()) {

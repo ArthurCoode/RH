@@ -86,7 +86,6 @@ public final class ProblemFactory {
                 int to = Math.min(from + SLOT_MINUTES, demand.end());
                 String id = demand.weekday() + "-" + from + "-" + to + "-" + Objects.toString(demand.skillId(), "all");
                 var slot = new CoverageSlot(id, demand.weekday(), from, to, demand.skillId(), demand.minPeople());
-                // Faixas repetidas para o mesmo pedaço: vale a maior exigência.
                 byId.merge(id, slot, (current, added) -> current.required() >= added.required() ? current : added);
             }
         }
@@ -121,7 +120,6 @@ public final class ProblemFactory {
             if (span > close - open) {
                 continue;
             }
-            // A partir da abertura...
             for (int start = open; start + span <= close; start += step) {
                 options.add(new ShiftOption(start, start + span, pause));
             }
@@ -131,7 +129,6 @@ public final class ProblemFactory {
             }
         }
 
-        // O dia inteiro num turno só, quando cabe (ex.: domingo das 8h às 14h).
         int whole = close - open;
         int wholePause = rules.breakFor(whole - rules.breakFor(whole));
         int wholeWork = whole - wholePause;

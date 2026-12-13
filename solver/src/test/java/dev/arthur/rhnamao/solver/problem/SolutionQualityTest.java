@@ -48,7 +48,6 @@ class SolutionQualityTest {
         assertThat(solution.getScore().mediumScore()).as("pessoa-minutos sem cobertura").isZero();
         assertThat(result.gaps()).isEmpty();
 
-        // Ninguém trabalha mais de 5 dias.
         var daysPerPerson = result.assignments().stream()
                 .collect(java.util.stream.Collectors.groupingBy(SolveResult.Assignment::employeeId, java.util.stream.Collectors.counting()));
         assertThat(daysPerPerson.values()).allSatisfy(days -> assertThat(days).isLessThanOrEqualTo(5));
@@ -57,7 +56,6 @@ class SolutionQualityTest {
     @Test
     void understaffedStoreShowsWhereCoverageIsMissing() {
         var full = Scenarios.store15("short", "http://127.0.0.1/unused", 5, 2);
-        // Só 4 pessoas para a mesma demanda: impossível cobrir tudo.
         var request = new SolveRequest(full.runId(), full.callbackUrl(), full.limits(), full.rules(), full.shiftSettings(),
                 full.employees().subList(0, 4), full.demands());
 
@@ -71,7 +69,6 @@ class SolutionQualityTest {
         WeekSchedule solution = SolverFactory.<WeekSchedule>create(config).buildSolver().solve(ProblemFactory.create(request));
         var result = ResultMapper.toResult("short", "done", solution, java.util.List.of(), 0);
 
-        // Falta gente, mas a lei continua respeitada: o déficit aparece como buraco, não como violação.
         assertThat(solution.getScore().hardScore()).isZero();
         assertThat(solution.getScore().mediumScore()).isNegative();
         assertThat(result.gaps()).isNotEmpty().allSatisfy(gap -> assertThat(gap.missing()).isPositive());

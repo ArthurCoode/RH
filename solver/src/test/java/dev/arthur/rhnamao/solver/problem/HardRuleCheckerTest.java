@@ -29,7 +29,6 @@ class HardRuleCheckerTest {
 
         for (int round = 0; round < 200; round++) {
             WeekSchedule base = ProblemFactory.create(Scenarios.store15("r", "http://127.0.0.1/x", 1, 1));
-            // Turnos aleatórios, inclusive fora da lista, para provocar violações de todo tipo.
             var days = new java.util.ArrayList<EmployeeDay>();
             for (var employee : base.getEmployees()) {
                 for (int weekday = 1; weekday <= 7; weekday++) {
