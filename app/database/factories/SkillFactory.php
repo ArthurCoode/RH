@@ -6,8 +6,6 @@ use App\Domain\Employees\Models\Skill;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Informe a empresa: Skill::factory()->for($company)->create().
- *
  * @extends Factory<Skill>
  */
 class SkillFactory extends Factory

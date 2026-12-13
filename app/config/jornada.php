@@ -33,7 +33,6 @@ return [
         ],
     ],
 
-    // Etapa em vigor, usada no cadastro (cobertura, contagem de pessoas).
     'current_stage' => '42h',
 
     'work_days_per_week' => 5,
@@ -56,11 +55,8 @@ return [
 
     // Escolhas do produto para o gerador de escalas (NÃO são regras da lei).
     'scheduling' => [
-        // Um turno pode começar a cada 30 min, a partir da abertura ou do fechamento.
         'step_minutes' => 30,
-        // Durações de trabalho testadas, além da jornada normal e da normal com extras.
         'work_lengths_minutes' => [240, 360, 420, 480],
-        // Tempo máximo de busca e tempo sem melhora antes de parar.
         'spent_seconds' => 25, // busca; com envio e gravação, a escala sai em menos de 30 s
         'unimproved_seconds' => 5,
     ],

@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Tutoriais que o usuário fechou. Fica no banco (e não no navegador) para
-     * valer em qualquer aparelho.
-     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {

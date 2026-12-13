@@ -2,18 +2,6 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -39,7 +27,6 @@ return [
     'solver' => [
         'url' => env('SOLVER_URL', 'http://127.0.0.1:8095'),
         'secret' => env('SOLVER_SECRET'),
-        // Endereço pelo qual o serviço alcança este app (vazio = APP_URL).
         'callback_url' => env('SOLVER_CALLBACK_URL'),
         'timeout_seconds' => 5,
     ],

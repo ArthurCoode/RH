@@ -52,9 +52,6 @@ class DatabaseSeeder extends Seeder
         $this->command->info(sprintf('Empresas: %d. Senha das contas demo: "password".', Company::query()->count()));
     }
 
-    /**
-     * Segunda a sábado, das 7h às 19h, com 3 pessoas ao mesmo tempo e sempre alguém no caixa.
-     */
     private function seedBakeryTeam(Unit $unit): void
     {
         $bands = array_map(

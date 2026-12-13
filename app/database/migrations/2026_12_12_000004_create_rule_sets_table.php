@@ -4,11 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Regras de jornada versionadas. company_id NULL = padrão do sistema.
- * Uma versão nunca é editada: mudou a regra, nasce uma versão nova com nova vigência.
- * Assim uma escala antiga sempre aponta para as regras com que foi validada.
- */
 return new class extends Migration
 {
     public function up(): void

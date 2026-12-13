@@ -16,7 +16,6 @@ return new class extends Migration
             $table->timestamp('consented_at');
             $table->string('consent_version', 32);
             $table->text('consent_text');
-            // Entradas e resultado do diagnóstico, sem nomes de funcionários.
             $table->jsonb('diagnostic');
             $table->timestamps();
 

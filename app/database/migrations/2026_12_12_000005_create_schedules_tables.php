@@ -4,15 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Escalas (Fase 3).
- *
- * - schedules: a escala de uma semana de uma unidade (uma por unidade e semana).
- * - schedule_runs: cada vez que o gerador roda, com a pontuação e a última solução
- *   (snapshot) para a grade se montar ao vivo.
- * - shifts: os turnos da escala. Data + minutos (ADR 0004); turnos que viram a
- *   madrugada ainda não existem.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -21,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
             $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
-            $table->date('week_start'); // sempre uma segunda-feira
+            $table->date('week_start');
             $table->foreignId('rule_set_id')->nullable()->constrained()->nullOnDelete();
             $table->string('status', 20)->default('draft');
             $table->timestamps();
@@ -34,7 +25,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
             $table->foreignId('schedule_id')->constrained()->cascadeOnDelete();
-            $table->uuid('public_id')->unique(); // runId enviado ao serviço
+            $table->uuid('public_id')->unique();
             $table->foreignId('requested_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 20);
             $table->bigInteger('score_hard')->nullable();

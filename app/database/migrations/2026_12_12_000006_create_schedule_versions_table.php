@@ -4,11 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Versões publicadas de uma escala (F4-E5). Cada publicação grava uma cópia congelada
- * dos turnos, com quem publicou, quando e um hash do conteúdo. Uma versão nunca muda:
- * editar a escala depois cria um rascunho, e a versão publicada vale até a próxima.
- */
 return new class extends Migration
 {
     public function up(): void

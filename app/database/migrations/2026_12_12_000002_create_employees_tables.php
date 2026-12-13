@@ -5,10 +5,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Pessoas da empresa (Fase 2). Sem CPF: só será necessário nos documentos (Fase 7).
- * Tempo em minutos e dinheiro em centavos, sempre inteiros (ADR 0004).
- */
 return new class extends Migration
 {
     public function up(): void
@@ -20,7 +16,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // "Caixa" e "caixa" são a mesma competência.
         DB::statement('CREATE UNIQUE INDEX skills_company_id_lower_name_unique ON skills (company_id, lower(name))');
 
         Schema::create('employees', function (Blueprint $table) {
@@ -52,10 +47,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
-            $table->unsignedTinyInteger('weekday'); // ISO-8601: 1 = segunda ... 7 = domingo
+            $table->unsignedTinyInteger('weekday');
             $table->unsignedSmallInteger('start_minute');
             $table->unsignedSmallInteger('end_minute');
-            $table->string('kind', 20); // unavailable | preferred
+            $table->string('kind', 20);
             $table->timestamps();
 
             $table->index('employee_id');

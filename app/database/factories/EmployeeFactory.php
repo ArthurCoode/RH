@@ -7,9 +7,6 @@ use App\Domain\Employees\Models\Employee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Informe a unidade: Employee::factory()->for($unit)->create().
- * A empresa vem da unidade.
- *
  * @extends Factory<Employee>
  */
 class EmployeeFactory extends Factory

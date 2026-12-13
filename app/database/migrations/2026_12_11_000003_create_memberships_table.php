@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
-            $table->string('role', 32); // owner, manager, employee
+            $table->string('role', 32);
             $table->timestamps();
 
             $table->unique(['user_id', 'company_id']);

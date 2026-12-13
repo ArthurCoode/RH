@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->string('legal_name', 160);
             $table->string('trade_name', 160)->nullable();
-            // Só dígitos (14). Opcional no cadastro inicial; obrigatório antes de gerar documentos.
             $table->string('cnpj', 14)->nullable()->unique();
             $table->string('plan', 32)->default('free');
             $table->timestamps();
