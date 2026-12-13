@@ -8,9 +8,6 @@ enum MembershipRole: string
     case Manager = 'manager';
     case Employee = 'employee';
 
-    /**
-     * Quem pode alterar a estrutura da empresa (unidades, regras, funcionários).
-     */
     public function canManageCompany(): bool
     {
         return match ($this) {

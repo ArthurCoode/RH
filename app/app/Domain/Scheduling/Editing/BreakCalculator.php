@@ -26,7 +26,6 @@ final readonly class BreakCalculator
         return $this->breakForWork($spanMinutes - $this->breakForWork($spanMinutes));
     }
 
-    /** O maior intervalo cuja regra se aplica ("acima de X minutos de trabalho"). */
     public function breakForWork(int $workMinutes): int
     {
         $pause = 0;

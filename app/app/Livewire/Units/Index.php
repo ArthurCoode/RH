@@ -18,8 +18,6 @@ class Index extends Component
     public string $name = '';
 
     /**
-     * Unidades da empresa ativa: o filtro por empresa vem do CompanyScope.
-     *
      * @return Collection<int, Unit>
      */
     #[Computed]

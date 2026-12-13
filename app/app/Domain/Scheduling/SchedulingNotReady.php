@@ -4,9 +4,6 @@ namespace App\Domain\Scheduling;
 
 use RuntimeException;
 
-/**
- * Falta algo para gerar a escala. A mensagem é para o gestor.
- */
 final class SchedulingNotReady extends RuntimeException
 {
     public static function noCoverage(): self

@@ -20,10 +20,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * Horário e cobertura da unidade: o mesmo editor do Diagnóstico 5x2, agora
- * salvo em coverage_needs, com a conta ao vivo de quantas pessoas a 5x2 exige.
- */
 #[Title('Horário e cobertura')]
 class Coverage extends Component
 {
@@ -178,7 +174,6 @@ class Coverage extends Component
         return view('livewire.units.coverage', [
             'weekdays' => Weekday::cases(),
             'dailyLimit' => BrazilianFormat::duration($parameters->dailyNormalMaxMinutes),
-            // A explicação da conta fica no cartão "Tamanho da equipe"; aqui, só o aviso.
             'peopleHelp' => ['explanation' => null, 'warning' => $this->peopleAtOnceHelp($parameters, $team)['warning']],
         ]);
     }

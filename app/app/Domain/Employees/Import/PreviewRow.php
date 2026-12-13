@@ -4,10 +4,6 @@ namespace App\Domain\Employees\Import;
 
 use App\Domain\Employees\EmployeeDraft;
 
-/**
- * Resultado da prévia de uma linha: pronta para importar (draft), com erros,
- * e/ou com aviso de nome repetido.
- */
 final readonly class PreviewRow
 {
     /**

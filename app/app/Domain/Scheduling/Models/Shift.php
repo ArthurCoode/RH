@@ -11,9 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Turno de uma pessoa num dia: das start_minute às end_minute, com break_minutes de
- * intervalo dentro dele (o intervalo não conta como trabalho).
- *
  * @property int $id
  * @property int $company_id
  * @property int $schedule_id

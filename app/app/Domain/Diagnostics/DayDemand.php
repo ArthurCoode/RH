@@ -4,9 +4,6 @@ namespace App\Domain\Diagnostics;
 
 use App\Support\IntMath;
 
-/**
- * Demanda consolidada de um dia da semana.
- */
 final readonly class DayDemand
 {
     public function __construct(
@@ -42,9 +39,6 @@ final readonly class DayDemand
         return $days;
     }
 
-    /**
-     * Pessoas que precisam trabalhar neste dia, sem hora extra.
-     */
     public function peopleNeeded(int $dailyMaxMinutes): int
     {
         return max($this->peakPeople, IntMath::ceilDiv($this->personMinutes, $dailyMaxMinutes));

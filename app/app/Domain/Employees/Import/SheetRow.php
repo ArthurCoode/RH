@@ -2,10 +2,6 @@
 
 namespace App\Domain\Employees\Import;
 
-/**
- * Uma linha da planilha, ainda como texto. $line é o número da linha no
- * que a pessoa colou (para ela achar o erro na própria planilha).
- */
 final readonly class SheetRow
 {
     /**

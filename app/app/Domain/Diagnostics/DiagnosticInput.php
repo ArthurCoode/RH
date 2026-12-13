@@ -2,9 +2,6 @@
 
 namespace App\Domain\Diagnostics;
 
-/**
- * Dados informados pelo dono do negócio. Valores monetários em centavos (ADR 0004).
- */
 final readonly class DiagnosticInput
 {
     public const int MAX_EMPLOYEES = 1000;

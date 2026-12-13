@@ -2,9 +2,6 @@
 
 namespace App\Domain\Diagnostics;
 
-/**
- * Dia da semana no padrão ISO-8601 (segunda = 1 ... domingo = 7).
- */
 enum Weekday: int
 {
     case Monday = 1;

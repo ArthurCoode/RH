@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * "Às segundas, das 08:00 às 12:00, não pode" (estuda) ou "prefere".
- *
  * @property int $id
  * @property int $company_id
  * @property int $employee_id

@@ -2,9 +2,6 @@
 
 namespace App\Domain\Scheduling\Compliance;
 
-/**
- * Um turno a conferir: gravado, gerado ou ainda em edição na tela.
- */
 final readonly class PlannedShift
 {
     public function __construct(
@@ -20,7 +17,6 @@ final readonly class PlannedShift
         return $this->end - $this->start;
     }
 
-    /** O intervalo não conta como trabalho. */
     public function workMinutes(): int
     {
         return $this->end - $this->start - $this->breakMinutes;

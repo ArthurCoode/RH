@@ -15,9 +15,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * Quando a pessoa NÃO pode trabalhar (estuda, outro emprego) e quando PREFERE.
- */
 #[Title('Disponibilidade')]
 class Availability extends Component
 {
@@ -34,9 +31,6 @@ class Availability extends Component
 
     public string $endsAt = '12:00';
 
-    /**
-     * $employee chega pelo route model binding, filtrado pela empresa ativa.
-     */
     public function mount(Employee $employee): void
     {
         $this->authorize('update', $employee);
@@ -44,8 +38,6 @@ class Availability extends Component
     }
 
     /**
-     * Períodos agrupados pelo dia da semana (ISO).
-     *
      * @return array<int, list<AvailabilityModel>>
      */
     #[Computed]

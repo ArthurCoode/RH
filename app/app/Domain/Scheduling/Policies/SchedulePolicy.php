@@ -5,10 +5,6 @@ namespace App\Domain\Scheduling\Policies;
 use App\Domain\Scheduling\Models\Schedule;
 use App\Models\User;
 
-/**
- * Dono e gerente geram, editam, publicam e veem escalas. O funcionário verá a própria
- * escala (a versão publicada) na Fase 5.
- */
 class SchedulePolicy
 {
     public function viewAny(User $user): bool

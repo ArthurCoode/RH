@@ -5,10 +5,6 @@ namespace App\Domain\Scheduling\Solver;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-/**
- * Fala com o serviço de escalas. Só dispara o trabalho: o resultado volta por
- * callback (SolverWebhookController), então a requisição do gestor não fica presa.
- */
 final class SolverClient
 {
     /**

@@ -17,9 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * Escala de uma semana (segunda a domingo) de uma unidade.
- * status: rascunho ou publicada (igual à última versão em schedule_versions).
- *
  * @property int $id
  * @property int $company_id
  * @property int $unit_id
@@ -50,9 +47,6 @@ class Schedule extends Model
         ];
     }
 
-    /**
-     * Data de um dia da semana da escala (1 = segunda ... 7 = domingo).
-     */
     public function dateFor(int $weekday): CarbonInterface
     {
         return $this->week_start->copy()->addDays($weekday - 1);

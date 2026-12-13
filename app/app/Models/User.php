@@ -43,8 +43,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -71,9 +69,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $this->forceFill(['dismissed_tutorials' => array_values(array_diff($this->dismissed_tutorials ?? [], [$name]))])->save();
     }
 
-    /**
-     * Get the user's initials
-     */
     public function initials(): string
     {
         $initials = Str::initials($this->name, true);
@@ -99,9 +94,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->belongsToMany(Company::class, 'memberships')->withPivot('role')->withTimestamps();
     }
 
-    /**
-     * Papel do usuário na empresa; null quando não há vínculo.
-     */
     public function roleIn(int $companyId): ?MembershipRole
     {
         return $this->memberships()->where('company_id', $companyId)->first()?->role;

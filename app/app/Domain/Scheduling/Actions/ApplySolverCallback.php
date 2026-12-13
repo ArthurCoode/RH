@@ -101,7 +101,6 @@ final class ApplySolverCallback
             'finished_at' => now(),
         ])->save();
 
-        // Turnos novos: a escala volta a ser rascunho (a versão publicada continua valendo).
         $schedule->forceFill(['status' => ScheduleStatus::Draft])->save();
     }
 

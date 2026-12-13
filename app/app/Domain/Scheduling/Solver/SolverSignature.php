@@ -69,7 +69,6 @@ final readonly class SolverSignature
             return false;
         }
 
-        // hash_equals compara em tempo constante.
         return hash_equals($this->sign($time, $body), trim($signature));
     }
 }

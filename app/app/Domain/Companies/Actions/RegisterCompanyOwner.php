@@ -10,9 +10,6 @@ use App\Domain\Companies\Tenancy\CurrentCompany;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Cadastro inicial: cria a empresa, vincula o usuário como dono e cria a primeira unidade.
- */
 final readonly class RegisterCompanyOwner
 {
     public const string FIRST_UNIT_NAME = 'Unidade principal';

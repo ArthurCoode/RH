@@ -30,8 +30,6 @@ final readonly class DiagnosticResult
     }
 
     /**
-     * Retrato serializável (sem dados pessoais), usado para guardar junto ao lead.
-     *
      * @return array<string, mixed>
      */
     public function toArray(): array

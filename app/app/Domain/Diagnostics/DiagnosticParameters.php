@@ -8,7 +8,6 @@ namespace App\Domain\Diagnostics;
  */
 final readonly class DiagnosticParameters
 {
-    /** Semanas por mês = 52/12, simplificado para 13/3. */
     public const int WEEKS_PER_MONTH_NUMERATOR = 13;
 
     public const int WEEKS_PER_MONTH_DENOMINATOR = 3;
@@ -34,9 +33,6 @@ final readonly class DiagnosticParameters
         );
     }
 
-    /**
-     * Divisor mensal de horas (em minutos): jornada semanal × 5 (ex.: 42h → 210h).
-     */
     public function monthlyDivisorMinutes(): int
     {
         return $this->weeklyMaxMinutes * 5;

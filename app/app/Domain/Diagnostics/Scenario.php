@@ -2,14 +2,6 @@
 
 namespace App\Domain\Diagnostics;
 
-/**
- * Uma das três saídas para a falta de gente.
- *
- * $quantity depende do tipo:
- * - Hire: pessoas a contratar;
- * - Overtime: minutos de hora extra por semana;
- * - ReduceHours: minutos de funcionamento a cortar por semana.
- */
 final readonly class Scenario
 {
     private function __construct(

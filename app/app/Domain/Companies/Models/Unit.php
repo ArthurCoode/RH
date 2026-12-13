@@ -16,8 +16,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Loja, filial ou ponto de atendimento de uma empresa.
- *
  * @property int $id
  * @property int $company_id
  * @property string $name

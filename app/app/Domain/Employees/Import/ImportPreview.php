@@ -7,10 +7,6 @@ use App\Domain\Employees\InvalidEmployeeData;
 use App\Domain\Employees\Models\Employee;
 use App\Support\BrazilianFormat;
 
-/**
- * Valida cada linha com a mesma regra do cadastro manual (EmployeeDraft) e
- * marca nomes que já existem na empresa ou se repetem na própria planilha.
- */
 final class ImportPreview
 {
     public const string DUPLICATE_EXISTING = 'existing';

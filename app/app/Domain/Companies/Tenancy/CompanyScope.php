@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 
 /**
- * Filtra toda consulta pela empresa ativa. Sem empresa ativa, lança exceção.
- *
  * @implements Scope<Model>
  */
 final class CompanyScope implements Scope

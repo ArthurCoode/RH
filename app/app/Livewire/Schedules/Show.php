@@ -38,16 +38,6 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/**
- * Escala da semana de uma unidade:
- * - gerar e acompanhar a grade se montando (wire:poll enquanto o serviço Java trabalha);
- * - ajustar à mão: tocar num turno abre o painel de edição, com a conferência das regras
- *   antes de salvar; no computador, arrastar o turno para outra célula (F4-E2/E3);
- * - conferir (regras, cobertura, avisos) e publicar uma versão congelada (F4-E5).
- *
- * As regras de edição e publicação ficam no domínio (ShiftEditor, PublishSchedule); aqui
- * só o estado da tela.
- */
 #[Title('Escala')]
 class Show extends Component
 {
@@ -56,7 +46,6 @@ class Show extends Component
     #[Url(as: 'semana')]
     public string $week = '';
 
-    /** Run que a tela viu montando: para avisar quando terminar. */
     public ?int $watchingRunId = null;
 
     // ---- Painel de edição (os ids originais vêm do servidor e não mudam pelo navegador)
@@ -76,8 +65,6 @@ class Show extends Component
     public string $formStart = '';
 
     public string $formEnd = '';
-
-    // ---- Desfazer a última mudança e o aviso depois de arrastar
 
     /** @var array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null> */
     #[Locked]
@@ -168,8 +155,6 @@ class Show extends Component
     }
 
     /**
-     * Pessoas que podem receber turno (ativas da unidade), para o painel.
-     *
      * @return array<int, string>
      */
     #[Computed]
@@ -179,8 +164,6 @@ class Show extends Component
     }
 
     /**
-     * Conferência ao vivo do que está no painel, antes de salvar.
-     *
      * @return array{error: string|null, violations: list<string>, warnings: list<string>, swap: string|null, summary: string|null}
      */
     #[Computed]
@@ -215,9 +198,6 @@ class Show extends Component
         ];
     }
 
-    /**
-     * Abre o painel no turno (ou na folga) de uma pessoa num dia.
-     */
     public function edit(int $employeeId, int $weekday): void
     {
         $this->authorize('create', Schedule::class);
@@ -270,10 +250,6 @@ class Show extends Component
         }
     }
 
-    /**
-     * Arrastar e soltar. Se a mudança quebrar regra, grava assim mesmo (é rascunho) e
-     * mostra o aviso na hora, com o botão de desfazer.
-     */
     public function move(ShiftEditor $editor, int $fromEmployeeId, int $fromWeekday, int $toEmployeeId, int $toWeekday): void
     {
         $this->authorize('create', Schedule::class);
@@ -286,8 +262,6 @@ class Show extends Component
     }
 
     /**
-     * Ao começar a arrastar: células onde soltar quebraria regra obrigatória.
-     *
      * @return list<string>
      */
     #[Renderless]
@@ -356,8 +330,6 @@ class Show extends Component
     }
 
     /**
-     * Versões publicadas, da mais nova para a mais antiga.
-     *
      * @return list<array{number: int, when: string, who: string, shifts: int, hash: string}>
      */
     #[Computed]
@@ -425,9 +397,6 @@ class Show extends Component
         }
     }
 
-    /**
-     * Chamado pelo wire:poll enquanto o gerador roda.
-     */
     public function refreshRun(ExpireStaleRuns $expire): void
     {
         $schedule = $this->schedule();
@@ -476,9 +445,6 @@ class Show extends Component
     }
 
     /**
-     * Horário sugerido para um turno novo: da abertura daquele dia, uma jornada normal
-     * com intervalo, sem passar do fechamento.
-     *
      * @return array{0: int, 1: int}
      */
     private function defaultTimes(WeekContext $context, int $weekday): array
@@ -501,9 +467,6 @@ class Show extends Component
         return [$open, max($end, $open + 60)];
     }
 
-    /**
-     * Grava a mudança, guarda o "desfazer" e mostra o que ela quebrou.
-     */
     private function applyChange(ShiftEditor $editor, ShiftChange $change, string $done, string $errorKey, bool $keepUndo = true): bool
     {
         $this->resetErrorBag();

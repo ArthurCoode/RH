@@ -13,9 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Mínimo de pessoas numa faixa de um dia. Sem skill_id: total de pessoas.
- * Com skill_id: quantas dessas pessoas precisam ter a competência.
- *
  * @property int $id
  * @property int $company_id
  * @property int $unit_id

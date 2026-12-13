@@ -68,8 +68,6 @@ final class SolverProblem
     }
 
     /**
-     * Durações testadas: as do produto + jornada normal + normal com 1h e com todas as extras.
-     *
      * @return array{stepMinutes: int, workLengthsMinutes: list<int>}
      */
     private function shiftSettings(RuleSet $ruleSet): array
@@ -108,8 +106,6 @@ final class SolverProblem
     }
 
     /**
-     * Ajustes travados pelo gestor: o serviço os mantém e completa o resto.
-     *
      * @return list<array{employeeId: int, weekday: int, start: int, end: int, breakMinutes: int}>
      */
     private function pinned(Schedule $schedule): array

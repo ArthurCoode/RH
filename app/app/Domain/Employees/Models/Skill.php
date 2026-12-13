@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 
 /**
- * O que a pessoa sabe fazer: caixa, abertura, cozinha... Criada ao digitar.
- *
  * @property int $id
  * @property int $company_id
  * @property string $name
@@ -33,9 +31,6 @@ class Skill extends Model
 
     public const int MAX_PER_EMPLOYEE = 10;
 
-    /**
-     * " caixa  rápido " → "Caixa rápido".
-     */
     public static function normalizeName(string $name): string
     {
         $name = trim((string) preg_replace('/\s+/u', ' ', $name));
@@ -43,9 +38,6 @@ class Skill extends Model
         return mb_strtoupper(mb_substr($name, 0, 1)).mb_substr($name, 1);
     }
 
-    /**
-     * Encontra a competência da empresa ativa sem diferenciar maiúsculas, ou a cria.
-     */
     public static function findOrCreateByName(string $name): self
     {
         $name = self::normalizeName($name);

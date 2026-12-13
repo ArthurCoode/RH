@@ -11,10 +11,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * "Regras em uso": só leitura. A empresa vê quais números o sistema aplica,
- * de onde vêm e desde quando valem.
- */
 #[Title('Regras de jornada')]
 class Rules extends Component
 {

@@ -10,17 +10,9 @@ use App\Domain\Scheduling\Models\Schedule;
 use App\Domain\Scheduling\Models\Shift;
 use Carbon\CarbonInterface;
 
-/**
- * Lê do banco a equipe, a cobertura e os turnos de uma unidade, no formato do validador.
- * O pedido ao serviço de escalas (SolverProblem) usa a mesma leitura: os dois lados
- * enxergam exatamente a mesma equipe e a mesma cobertura.
- */
 final class UnitInputs
 {
     /**
-     * Pessoas ativas da unidade, por id. Com a semana, cada uma leva a hora em que saiu no
-     * domingo anterior (para o descanso de domingo para segunda).
-     *
      * @return list<StaffMember>
      */
     public static function staff(int $unitId, ?CarbonInterface $weekStart = null): array
@@ -45,8 +37,6 @@ final class UnitInputs
     }
 
     /**
-     * Turnos travados da escala (ajustes do gestor), de pessoas ativas da unidade.
-     *
      * @return list<PlannedShift>
      */
     public static function pinnedShifts(Schedule $schedule): array
@@ -62,8 +52,6 @@ final class UnitInputs
     }
 
     /**
-     * Saída de cada pessoa no domingo antes da semana (escala da semana anterior).
-     *
      * @return array<int, int> id da pessoa → minuto de saída
      */
     public static function previousSundayEnds(int $unitId, CarbonInterface $weekStart): array

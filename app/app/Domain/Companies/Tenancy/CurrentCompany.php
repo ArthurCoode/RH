@@ -45,18 +45,12 @@ final class CurrentCompany
         return $this->get()->id;
     }
 
-    /**
-     * Papel do usuário na empresa ativa; null em contextos de sistema (jobs, comandos).
-     */
     public function role(): ?MembershipRole
     {
         return $this->role;
     }
 
     /**
-     * Executa $callback com $company ativa e restaura o contexto anterior depois,
-     * mesmo se o callback lançar exceção.
-     *
      * @template TReturn
      *
      * @param  callable(): TReturn  $callback

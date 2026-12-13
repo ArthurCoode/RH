@@ -8,10 +8,6 @@ use App\Domain\Employees\Models\Employee;
 use App\Domain\Employees\Models\Skill;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Cria ou atualiza um funcionário da empresa ativa, com as competências.
- * Competência nova é criada na hora (etiqueta criada ao digitar).
- */
 final class SaveEmployee
 {
     public function handle(EmployeeDraft $draft, Unit $unit, ?Employee $employee = null): Employee

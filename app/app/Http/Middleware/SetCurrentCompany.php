@@ -36,9 +36,6 @@ class SetCurrentCompany
     }
 
     /**
-     * Usa a empresa guardada na sessão se o usuário ainda tiver vínculo com ela;
-     * senão, cai para o vínculo mais antigo.
-     *
      * @param  Builder<Membership>  $memberships
      */
     private function resolveMembership(Builder $memberships, Request $request): ?Membership

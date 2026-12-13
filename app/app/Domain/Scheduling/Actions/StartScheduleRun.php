@@ -18,13 +18,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/**
- * Pede ao serviço uma escala para a unidade na semana.
- *
- * 1. Confere se dá para gerar (cobertura, equipe, nenhum run em andamento).
- * 2. Cria a escala da semana (se ainda não existe) e um run "running".
- * 3. Envia o problema. O serviço responde na hora e manda o resultado por callback.
- */
 final readonly class StartScheduleRun
 {
     public function __construct(

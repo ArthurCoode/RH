@@ -17,8 +17,6 @@ class CreateNewUser implements CreatesNewUsers
     public function __construct(private readonly RegisterCompanyOwner $registerCompanyOwner) {}
 
     /**
-     * Validate and create a newly registered user.
-     *
      * @param  array<string, string>  $input
      */
     public function create(array $input): User

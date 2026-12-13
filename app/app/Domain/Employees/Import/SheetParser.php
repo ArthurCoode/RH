@@ -2,22 +2,14 @@
 
 namespace App\Domain\Employees\Import;
 
-/**
- * Lê o texto colado do Excel/Google Planilhas (separado por tabulação) ou um
- * CSV (separado por ";" ou ","). A primeira linha pode ser o cabeçalho; sem
- * cabeçalho, vale a ordem do modelo: nome, cargo, horas, competências,
- * salário, admissão. Só o nome é obrigatório.
- */
 final class SheetParser
 {
     public const int MAX_ROWS = 500;
 
-    /** Colunas do modelo, na ordem. */
     public const array COLUMNS = ['name', 'role_title', 'weekly_hours', 'skills', 'salary', 'hired_on'];
 
     public const array TEMPLATE_HEADER = ['Nome', 'Cargo', 'Horas por semana', 'Competências', 'Salário', 'Admissão'];
 
-    /** Palavras do cabeçalho (sem acento, minúsculas) → coluna. */
     private const array HEADER_ALIASES = [
         'name' => ['nome', 'funcionario', 'colaborador', 'nome completo'],
         'role_title' => ['cargo', 'funcao'],
@@ -91,8 +83,6 @@ final class SheetParser
     }
 
     /**
-     * Tabulação (colado de planilha) > ";" (CSV do Excel em português) > ",".
-     *
      * @param  list<string>  $lines
      */
     private function detectDelimiter(array $lines): ?string
@@ -145,8 +135,6 @@ final class SheetParser
     }
 
     /**
-     * "Caixa, Abertura" / "Caixa; Abertura" / "Caixa / Abertura" → ['Caixa', 'Abertura'].
-     *
      * @return list<string>
      */
     private function splitSkills(string $cell): array

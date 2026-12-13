@@ -11,17 +11,13 @@ use App\Domain\Scheduling\Compliance\WeekRules;
 use App\Domain\Scheduling\Models\Schedule;
 use Carbon\CarbonImmutable;
 
-/**
- * Tudo que a edição precisa da semana, lido uma vez: turnos atuais (por pessoa-dia),
- * equipe, cobertura e regras. Permite simular várias mudanças sem voltar ao banco.
- */
 final readonly class WeekContext
 {
     /**
      * @param  list<StaffMember>  $staff
      * @param  list<Demand>  $demands
-     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}>  $shifts  "pessoa-dia" → turno
-     * @param  array<int, string>  $activeNames  pessoas ativas da unidade (id → nome)
+     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}>  $shifts
+     * @param  array<int, string>  $activeNames
      */
     public function __construct(
         public Unit $unit,
@@ -52,8 +48,6 @@ final readonly class WeekContext
     }
 
     /**
-     * Os turnos da semana com as mudanças aplicadas, no formato do validador.
-     *
      * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>  $changes
      * @return list<PlannedShift>
      */

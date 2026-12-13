@@ -11,7 +11,6 @@ use App\Domain\Scheduling\Models\Schedule;
  */
 final class ExpireStaleRuns
 {
-    /** Folga sobre o tempo de busca para a rede e o último callback. */
     public const int GRACE_SECONDS = 60;
 
     public function handle(Schedule $schedule): int

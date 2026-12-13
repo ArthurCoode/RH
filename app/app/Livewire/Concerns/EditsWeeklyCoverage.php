@@ -9,15 +9,6 @@ use App\Domain\Diagnostics\InvalidDiagnosticInput;
 use App\Domain\Diagnostics\Weekday;
 use App\Support\BrazilianFormat;
 
-/**
- * Editor de horário e cobertura da semana, compartilhado entre o Diagnóstico 5x2
- * (público) e a cobertura da unidade (área logada). A marcação fica em
- * resources/views/livewire/partials/coverage-editor.blade.php.
- *
- * Modo rápido: um horário e um número de pessoas para todos os dias abertos.
- * Modo detalhado: faixas por dia. Tudo que chega do navegador é relido campo a
- * campo antes de virar CoverageBand (validada pelo domínio).
- */
 trait EditsWeeklyCoverage
 {
     public const int MAX_BANDS_PER_DAY = 6;
@@ -26,7 +17,6 @@ trait EditsWeeklyCoverage
 
     public const string MODE_DETAILED = 'detailed';
 
-    /** Modo rápido (padrão): um horário e um número de pessoas para todos os dias abertos. */
     public string $mode = self::MODE_SIMPLE;
 
     /** @var array<int|string, mixed> Dias abertos no modo rápido (ISO 1–7). */
@@ -39,15 +29,11 @@ trait EditsWeeklyCoverage
     public string $peopleAtOnce = '3';
 
     /**
-     * Grade da semana, indexada pelo valor ISO do Weekday (1 = segunda).
-     *
      * @var array<int|string, mixed>
      */
     public array $week = [];
 
     /**
-     * Grade inicial do modo detalhado.
-     *
      * @return array<int, array{open: bool, bands: list<array{start: string, end: string, people: string}>}>
      */
     protected function defaultWeek(): array
@@ -68,9 +54,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Carrega faixas salvas: se todo dia aberto tem a mesma faixa única, usa o
-     * modo rápido; senão, abre a grade detalhada.
-     *
      * @param  list<CoverageBand>  $bands
      */
     protected function fillFromBands(array $bands): void
@@ -124,9 +107,6 @@ trait EditsWeeklyCoverage
         $this->mode = self::MODE_DETAILED;
     }
 
-    /**
-     * Chame no render(): mantém o estado no formato esperado.
-     */
     protected function normalizeCoverageState(): void
     {
         $this->normalizeWeek();
@@ -148,12 +128,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Ajuda ao vivo da pergunta "quantas pessoas ao mesmo tempo", no modo rápido.
-     *
-     * - explanation: por que a equipe total é maior que o número digitado;
-     * - warning: o número digitado é igual ou maior que a equipe (sinal de que a
-     *   pessoa informou o total da equipe, e não quantas ficam juntas).
-     *
      * @return array{explanation: string|null, warning: string|null}
      */
     protected function peopleAtOnceHelp(DiagnosticParameters $parameters, ?int $teamSize): array
@@ -188,9 +162,6 @@ trait EditsWeeklyCoverage
         return ['explanation' => $explanation, 'warning' => $warning];
     }
 
-    /**
-     * Abre o modo detalhado já preenchido com o que foi informado no modo rápido.
-     */
     public function useDetailedMode(): void
     {
         $openDays = $this->normalizedOpenDays();
@@ -252,9 +223,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Reescreve a grade no formato esperado, descartando o que não for reconhecido.
-     * Idempotente: pode rodar a cada requisição.
-     *
      * @return array<int, array{open: bool, bands: list<array{start: string, end: string, people: string}>}>
      */
     private function normalizeWeek(): array
@@ -302,8 +270,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Mantém só dias ISO válidos, sem repetição e em ordem.
-     *
      * @param  array<int|string, mixed>  $days
      * @return list<int>
      */
@@ -325,8 +291,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Modo rápido: uma faixa igual em cada dia aberto.
-     *
      * @return list<CoverageBand>
      */
     private function simpleBands(): array
@@ -360,8 +324,6 @@ trait EditsWeeklyCoverage
     }
 
     /**
-     * Modo detalhado: as faixas de cada dia aberto da grade.
-     *
      * @return list<CoverageBand>
      */
     private function detailedBands(): array

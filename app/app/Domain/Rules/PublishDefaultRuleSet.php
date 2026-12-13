@@ -5,10 +5,6 @@ namespace App\Domain\Rules;
 use App\Domain\Rules\Models\RuleSet;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Publica o config/jornada.php como nova versão do padrão do sistema.
- * Idempotente: se nada mudou desde a última versão, não cria outra.
- */
 final class PublishDefaultRuleSet
 {
     /**

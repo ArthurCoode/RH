@@ -9,11 +9,6 @@ use App\Domain\Employees\Models\Availability;
 use App\Domain\Employees\Models\Employee;
 use Illuminate\Support\Facades\DB;
 
-/**
- * "Não pode" / "prefere" em um ou mais dias, num período ou no dia todo.
- * Períodos do mesmo dia não podem se sobrepor: evita "não pode" e "prefere"
- * ao mesmo tempo, que o gerador não saberia interpretar.
- */
 final class AddAvailability
 {
     public const int MAX_PER_EMPLOYEE = 40;

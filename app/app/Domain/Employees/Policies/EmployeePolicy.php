@@ -5,10 +5,6 @@ namespace App\Domain\Employees\Policies;
 use App\Domain\Employees\Models\Employee;
 use App\Models\User;
 
-/**
- * Dono e gerente cadastram e veem a equipe (inclui salário).
- * O funcionário verá só a própria escala, a partir da Fase 5.
- */
 class EmployeePolicy
 {
     public function viewAny(User $user): bool

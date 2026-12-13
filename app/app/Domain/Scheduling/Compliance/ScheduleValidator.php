@@ -16,7 +16,6 @@ use InvalidArgumentException;
  */
 final class ScheduleValidator
 {
-    /** Pedaços de cobertura, iguais aos do serviço (ProblemFactory.SLOT_MINUTES). */
     public const int SLOT_MINUTES = 15;
 
     private const int DAY_MINUTES = 24 * 60;
@@ -24,8 +23,7 @@ final class ScheduleValidator
     /**
      * @param  list<StaffMember>  $staff
      * @param  list<Demand>  $demands
-     * @param  list<PlannedShift>  $shifts  no máximo um turno por pessoa por dia
-     * @param  bool  $withGaps  false pula o cálculo de cobertura (checagens rápidas, ex.: ao arrastar)
+     * @param  list<PlannedShift>  $shifts
      */
     public function validate(WeekRules $rules, array $staff, array $demands, array $shifts, bool $withGaps = true): ComplianceReport
     {
@@ -152,10 +150,6 @@ final class ScheduleValidator
     }
 
     /**
-     * Mesma conta do serviço: cada faixa vira pedaços de 15 min (repetidos: vale a maior
-     * exigência); em cada pedaço, conta quem está presente com a competência; pedaços
-     * seguidos com a mesma falta viram uma faixa só.
-     *
      * @param  array<int, StaffMember>  $members
      * @param  list<Demand>  $demands
      * @param  list<PlannedShift>  $shifts
@@ -210,8 +204,6 @@ final class ScheduleValidator
     }
 
     /**
-     * Ordem estável: dia (as da semana no fim), pessoa, regra.
-     *
      * @param  list<Finding>  $findings
      * @return list<Finding>
      */

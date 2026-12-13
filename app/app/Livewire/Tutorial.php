@@ -7,14 +7,6 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-/**
- * Tutorial curto ("Como funciona") para as telas mais trabalhosas.
- *
- * Uso: <livewire:tutorial name="painel" title="..." :steps="['...', '...']" />
- *
- * Fechado, vira um botão discreto para reabrir. O estado fica salvo no usuário,
- * então vale em qualquer aparelho. Use só onde a tela realmente pede ajuda.
- */
 class Tutorial extends Component
 {
     #[Locked]

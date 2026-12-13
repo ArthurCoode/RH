@@ -2,20 +2,14 @@
 
 namespace App\Domain\Scheduling\Compliance;
 
-/**
- * As regras que o validador confere. Os códigos são os mesmos do serviço de escalas
- * (ScheduleConstraintProvider.java), para os dois lados falarem a mesma língua.
- */
 enum ComplianceRule: string
 {
-    // Obrigatórias: impedem publicar.
     case Unavailable = 'unavailable';
     case DailyMaximum = 'daily-maximum';
     case WeeklyRestDays = 'weekly-rest-days';
     case RestBetweenShifts = 'rest-between-shifts';
     case RestAfterPreviousWeek = 'rest-after-previous-week';
 
-    // Avisos: o gestor decide.
     case WeeklyOvertime = 'weekly-overtime';
     case DailyOvertime = 'daily-overtime';
     case OutsidePreferredHours = 'outside-preferred-hours';

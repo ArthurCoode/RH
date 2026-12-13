@@ -4,10 +4,6 @@ namespace App\Domain\Scheduling\Compliance;
 
 use App\Domain\Rules\Models\RuleSet;
 
-/**
- * Os números de jornada que o validador usa, vindos da versão de regras em vigor.
- * Nenhum número da lei fica escrito aqui.
- */
 final readonly class WeekRules
 {
     public function __construct(
@@ -31,7 +27,6 @@ final readonly class WeekRules
         );
     }
 
-    /** Jornada máxima do dia: normal + hora extra permitida. */
     public function dailyMaxMinutes(): int
     {
         return $this->dailyNormalMaxMinutes + $this->dailyOvertimeMaxMinutes;

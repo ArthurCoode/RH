@@ -2,14 +2,9 @@
 
 namespace App\Domain\Rules;
 
-/**
- * O padrão do sistema, lido de config/jornada.php (a origem editável).
- */
 final class DefaultRules
 {
     /**
-     * Só os campos que viram regra. Ordem estável, para comparar versões.
-     *
      * @return array<string, mixed>
      */
     public static function fromConfig(): array

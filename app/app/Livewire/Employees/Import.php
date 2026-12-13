@@ -21,12 +21,6 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
-/**
- * Importação da equipe: colar da planilha ou enviar CSV → prévia → importar.
- *
- * A prévia é sempre recalculada no servidor a partir do texto: nada do que o
- * navegador manda é tratado como já validado.
- */
 #[Title('Importar equipe')]
 class Import extends Component
 {

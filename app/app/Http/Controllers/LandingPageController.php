@@ -4,28 +4,17 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 
-/**
- * Landing page pública: calculadora 5x2 (Livewire) + apresentação do produto.
- *
- * O conteúdo fixo fica fora do componente Livewire para não ser redesenhado a
- * cada tecla digitada na calculadora. Os dados estruturados (JSON-LD) saem do
- * mesmo conteúdo que aparece na página: Google e buscadores com IA penalizam
- * marcação que não bate com o texto visível.
- */
 class LandingPageController extends Controller
 {
     public const string TITLE = 'Diagnóstico 5x2: calculadora grátis de funcionários | RH na Mão';
 
     public const string DESCRIPTION = 'Diagnóstico 5x2 grátis: calcule quantos funcionários faltam e quanto custa contratar, pagar hora extra ou mudar o horário. Depois, gere a escala pronta.';
 
-    /** Última revisão do conteúdo (aparece na página e em dateModified). */
     public const string REVIEWED_AT = '2026-12-11';
 
     public const string OG_IMAGE = '/og/diagnostico-5x2.png';
 
     /**
-     * Recursos do produto. "soon" = fora do corte de lançamento (docs/plano.md, seção 17).
-     *
      * @var list<array{icon: string, title: string, text: string}>
      */
     public const array FEATURES = [
@@ -48,8 +37,6 @@ class LandingPageController extends Controller
     ];
 
     /**
-     * Perguntas frequentes: aparecem na página e no FAQPage.
-     *
      * @var list<array{q: string, a: string}>
      */
     public const array FAQ = [

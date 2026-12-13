@@ -7,12 +7,6 @@ use App\Domain\Coverage\Models\CoverageNeed;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Scheduling\Models\Shift;
 
-/**
- * Passos para a empresa chegar à primeira escala. Cada fase liga o seu passo
- * ("available") e passa a calcular se ele foi concluído ("done").
- *
- * Roda dentro do contexto da empresa ativa: as consultas já vêm filtradas.
- */
 final class SetupChecklist
 {
     /**
@@ -75,8 +69,6 @@ final class SetupChecklist
     }
 
     /**
-     * Tudo o que depende da empresa está feito; falta só o que ainda não existe.
-     *
      * @param  list<SetupStep>  $steps
      */
     public static function isReady(array $steps): bool

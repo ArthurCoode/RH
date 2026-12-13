@@ -5,16 +5,11 @@ namespace App\Domain\Scheduling\Compliance;
 use App\Domain\Diagnostics\Weekday;
 use App\Support\BrazilianFormat;
 
-/**
- * Transforma o relatório em frases para o gestor, com o nome da pessoa, o motivo e
- * os números: "A Ana sai às 22:00 de segunda e entraria às 07:00 de terça: são 9 h
- * de descanso, o mínimo é 11 h."
- */
 final readonly class ComplianceMessages
 {
     /**
-     * @param  array<int, string>  $names  id da pessoa → nome
-     * @param  array<int, string>  $skillNames  id da competência → nome
+     * @param  array<int, string>  $names
+     * @param  array<int, string>  $skillNames
      */
     public function __construct(
         private array $names,

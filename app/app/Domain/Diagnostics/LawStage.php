@@ -2,9 +2,6 @@
 
 namespace App\Domain\Diagnostics;
 
-/**
- * Etapa da redução de jornada (EC 141/2026): 42h na vigência, depois 40h.
- */
 enum LawStage: string
 {
     case FortyTwoHours = '42h';

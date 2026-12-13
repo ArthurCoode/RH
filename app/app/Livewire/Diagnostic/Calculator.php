@@ -19,13 +19,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-/**
- * Calculadora do diagnóstico 5x2, embutida na landing page (LandingPageController).
- * Sem login, sem banco, exceto o lead opcional.
- *
- * Tudo que chega do navegador é tratado como não confiável: os arrays são
- * relidos campo a campo em buildInput() e validados pelo domínio.
- */
 class Calculator extends Component
 {
     use EditsWeeklyCoverage;

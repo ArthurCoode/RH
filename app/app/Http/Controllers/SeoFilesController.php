@@ -4,19 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
 
-/**
- * Arquivos para buscadores e assistentes de IA, gerados com o domínio do APP_URL
- * (assim nada precisa ser editado à mão no lançamento).
- */
 class SeoFilesController extends Controller
 {
-    /** Áreas logadas: não interessam a buscadores. */
     private const array PRIVATE_PATHS = ['/painel', '/configuracoes', '/unidades', '/equipe', '/escala', '/webhooks', '/login', '/register', '/forgot-password'];
 
-    /**
-     * Robôs de IA liberados explicitamente. O "User-agent: *" já libera todos;
-     * a lista deixa a intenção clara e facilita bloquear um deles no futuro.
-     */
     private const array AI_CRAWLERS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'];
 
     public function robots(): Response
@@ -43,9 +34,6 @@ class SeoFilesController extends Controller
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
-    /**
-     * llms.txt: resumo em Markdown para assistentes de IA (proposta llmstxt.org).
-     */
     public function llms(): Response
     {
         return response()

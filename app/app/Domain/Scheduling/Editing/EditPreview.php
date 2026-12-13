@@ -5,14 +5,11 @@ namespace App\Domain\Scheduling\Editing;
 use App\Domain\Scheduling\Compliance\ComplianceReport;
 use App\Domain\Scheduling\Compliance\Finding;
 
-/**
- * O que a mudança faria, antes de gravar: os turnos que mudam e o que ela quebra a mais.
- */
 final readonly class EditPreview
 {
     /**
-     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>  $changes  pessoa-dia → turno novo (null: folga)
-     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>  $previous  pessoa-dia → como era antes
+     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>  $changes
+     * @param  array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>  $previous
      */
     public function __construct(
         public array $changes,
@@ -23,8 +20,6 @@ final readonly class EditPreview
     ) {}
 
     /**
-     * Regras obrigatórias que a mudança quebra (ou piora).
-     *
      * @return list<Finding>
      */
     public function newViolations(): array

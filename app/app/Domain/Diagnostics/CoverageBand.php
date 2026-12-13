@@ -2,10 +2,6 @@
 
 namespace App\Domain\Diagnostics;
 
-/**
- * Faixa de cobertura: "na segunda, das 08:00 às 12:00, preciso de 3 pessoas".
- * Horários em minutos desde 00:00. Faixas que viram a madrugada ainda não são suportadas.
- */
 final readonly class CoverageBand
 {
     public const int MINUTES_PER_DAY = 1440;

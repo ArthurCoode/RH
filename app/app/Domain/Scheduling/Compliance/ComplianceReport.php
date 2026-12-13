@@ -2,14 +2,11 @@
 
 namespace App\Domain\Scheduling\Compliance;
 
-/**
- * Resultado da conferência de uma semana: regras quebradas, avisos e onde falta gente.
- */
 final readonly class ComplianceReport
 {
     /**
-     * @param  list<Finding>  $violations  regras obrigatórias quebradas (impedem publicar)
-     * @param  list<Finding>  $warnings  avisos que não bloqueiam
+     * @param  list<Finding>  $violations
+     * @param  list<Finding>  $warnings
      * @param  list<CoverageGap>  $gaps
      */
     public function __construct(
@@ -29,8 +26,6 @@ final readonly class ComplianceReport
     }
 
     /**
-     * Regras quebradas de uma pessoa num dia (ou na semana, com weekday null).
-     *
      * @return list<Finding>
      */
     public function violationsFor(int $employeeId, ?int $weekday = null): array

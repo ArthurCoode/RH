@@ -18,10 +18,6 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/**
- * Equipe: lista com busca e filtros; criar e editar num painel lateral.
- * Tudo filtrado pela empresa ativa (CompanyScope).
- */
 #[Title('Equipe')]
 class Index extends Component
 {
@@ -41,7 +37,6 @@ class Index extends Component
     #[Url(as: 'competencia', except: '')]
     public string $skillFilter = '';
 
-    /** Funcionário em edição; null = criando. */
     #[Locked]
     public ?int $editingId = null;
 
@@ -158,7 +153,6 @@ class Index extends Component
         $employee = $this->editingId === null ? null : Employee::query()->findOrFail($this->editingId);
         $employee === null ? $this->authorize('create', Employee::class) : $this->authorize('update', $employee);
 
-        // Etiqueta digitada e não confirmada com Enter também conta.
         if (trim($this->skillInput) !== '') {
             $this->addSkill();
         }
@@ -214,7 +208,6 @@ class Index extends Component
         return view('livewire.employees.index');
     }
 
-    /** Campo do domínio → propriedade do formulário. */
     private const array FIELD_MAP = [
         'name' => 'name',
         'role_title' => 'roleTitle',

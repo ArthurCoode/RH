@@ -4,13 +4,6 @@ namespace App\Domain\Diagnostics;
 
 use App\Support\IntMath;
 
-/**
- * Diagnóstico 5x2: quantas pessoas faltam e quanto custa cada saída.
- *
- * Fórmulas e justificativas: docs/plano.md, seção 7. Tudo em minutos e
- * centavos inteiros (ADR 0004). O resultado é um PISO: o solver (Fase 3)
- * dá o número exato, considerando o encaixe dos turnos dentro do dia.
- */
 final class DiagnosticCalculator
 {
     public function calculate(DiagnosticInput $input, ?DiagnosticParameters $parameters = null): DiagnosticResult
@@ -39,9 +32,6 @@ final class DiagnosticCalculator
     }
 
     /**
-     * Piso de pessoas para cobrir as faixas sem hora extra. Também usado no
-     * cadastro da cobertura da unidade ("você precisa de pelo menos N pessoas").
-     *
      * @param  list<CoverageBand>  $bands
      */
     public function requiredEmployees(array $bands, DiagnosticParameters $parameters): int
@@ -52,8 +42,8 @@ final class DiagnosticCalculator
         );
 
         return max(
-            IntMath::ceilDiv(array_sum($peopleByDay), $parameters->workDaysPerWeek), // piso por dias
-            max(0, ...$peopleByDay),                                                     // piso de pico
+            IntMath::ceilDiv(array_sum($peopleByDay), $parameters->workDaysPerWeek),
+            max(0, ...$peopleByDay),
         );
     }
 
@@ -63,12 +53,6 @@ final class DiagnosticCalculator
     }
 
     /**
-     * Cobrir com a equipe atual + hora extra.
-     *
-     * 1. Cada dia recebe o mínimo de pessoas para não passar do teto diário de extras.
-     * 2. As pessoas-dia que sobram vão, uma a uma, para o dia com mais extra pendente
-     *    (cada pessoa reduz até uma jornada de extra; a escolha gulosa minimiza o total).
-     *
      * @param  array<int, DayDemand>  $days
      */
     private function overtimeScenario(array $days, DiagnosticInput $input, DiagnosticParameters $p): Scenario
@@ -127,9 +111,6 @@ final class DiagnosticCalculator
         );
     }
 
-    /**
-     * Minutos de extra num dia: o que a demanda passa da jornada normal de quem trabalha.
-     */
     private function dayOvertime(DayDemand $day, int $people, int $dailyNormalMinutes): int
     {
         return max(0, $day->personMinutes - $people * $dailyNormalMinutes);
@@ -155,12 +136,6 @@ final class DiagnosticCalculator
     }
 
     /**
-     * Quanto horário de funcionamento cortar para a equipe atual bastar sem extras.
-     *
-     * Reduzir uma pessoa num dia exige baixar a demanda desse dia para
-     * (pessoas − 1) × jornada. O corte mais barato vem primeiro. Dias presos ao
-     * pico não podem ser reduzidos cortando horário.
-     *
      * @param  array<int, DayDemand>  $days
      */
     private function reduceHoursScenario(array $days, int $team, DiagnosticParameters $p): Scenario
@@ -177,7 +152,6 @@ final class DiagnosticCalculator
         $demand = array_map(fn (DayDemand $day) => $day->personMinutes, $days);
         $people = array_map(fn (DayDemand $day) => $day->peopleNeeded($daily), $days);
 
-        // Nenhum dia pode precisar de mais gente do que a equipe inteira.
         foreach ($people as $day => $count) {
             if ($count > $team) {
                 $demand[$day] = $team * $daily;
@@ -210,7 +184,6 @@ final class DiagnosticCalculator
             $people[$cheapest]--;
         }
 
-        // Converte pessoa-minutos cortados em minutos de loja, pela média de pessoas do dia.
         $storeMinutesToCut = 0;
 
         foreach ($days as $day => $dayDemand) {
@@ -228,9 +201,6 @@ final class DiagnosticCalculator
     }
 
     /**
-     * Picos simultâneos que a equipe não comporta: algum dia pede mais gente que a
-     * equipe toda, ou os picos somados pedem mais dias de trabalho que a equipe tem.
-     *
      * @param  array<int, DayDemand>  $days
      */
     private function peaksExceedTeam(array $days, int $team, DiagnosticParameters $p): bool

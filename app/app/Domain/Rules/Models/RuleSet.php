@@ -41,9 +41,6 @@ class RuleSet extends Model
         ];
     }
 
-    /**
-     * Versões não são editadas: mudar uma regra cria uma versão nova.
-     */
     protected static function booted(): void
     {
         static::updating(function (): void {
@@ -73,8 +70,6 @@ class RuleSet extends Model
     }
 
     /**
-     * Intervalos dentro da jornada, do maior limite para o menor.
-     *
      * @return list<array{above_minutes: int, break_minutes: int}>
      */
     public function breaks(): array

@@ -8,13 +8,6 @@ use App\Domain\Diagnostics\CoverageBand;
 use App\Domain\Diagnostics\InvalidDiagnosticInput;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Lê e grava a cobertura de uma unidade.
- *
- * As faixas gerais (sem competência) dizem quantas pessoas a unidade precisa.
- * Cada exigência de competência vira uma linha por faixa, com
- * min_people = menor valor entre a exigência e o total da faixa.
- */
 final class UnitCoverage
 {
     public const int MAX_SKILL_NEEDS = 5;
@@ -56,8 +49,6 @@ final class UnitCoverage
     }
 
     /**
-     * Substitui toda a cobertura da unidade.
-     *
      * @param  list<CoverageBand>  $bands
      * @param  list<SkillNeed>  $skillNeeds
      *

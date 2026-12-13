@@ -13,18 +13,12 @@ use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         // "scoped": uma instância por requisição e por job da fila (ADR 0003).
         $this->app->scoped(CurrentCompany::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         $this->configureDefaults();
@@ -34,9 +28,6 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([SetCurrentCompany::class]);
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

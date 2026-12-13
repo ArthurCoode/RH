@@ -7,10 +7,6 @@ use App\Domain\Scheduling\Models\Schedule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Item "Escala" do menu: abre a escala da primeira unidade.
- * Sem unidade ainda, leva para o cadastro de unidades.
- */
 class ScheduleRedirectController extends Controller
 {
     public function __invoke(): RedirectResponse

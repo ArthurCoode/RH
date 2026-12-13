@@ -7,13 +7,6 @@ use App\Domain\Employees\Models\Employee;
 use App\Domain\Employees\Models\Skill;
 use App\Support\BrazilianFormat;
 
-/**
- * Funcionário validado, pronto para gravar. É a MESMA validação no cadastro
- * manual e em cada linha da planilha importada.
- *
- * Recebe o texto como a pessoa digitou ("42", "2.500,00", "11/03/2024") e
- * converte para os inteiros do domínio (minutos, centavos).
- */
 final readonly class EmployeeDraft
 {
     /**
@@ -114,8 +107,6 @@ final readonly class EmployeeDraft
     }
 
     /**
-     * Sem vazios e sem repetição (ignorando maiúsculas).
-     *
      * @param  list<string>  $skills
      * @return list<string>
      */

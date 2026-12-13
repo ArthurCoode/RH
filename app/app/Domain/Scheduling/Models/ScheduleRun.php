@@ -10,9 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Uma execução do gerador. snapshot guarda a última solução recebida (turnos,
- * buracos de cobertura e regras quebradas) para a tela mostrar a grade ao vivo.
- *
  * @property int $id
  * @property int $company_id
  * @property int $schedule_id

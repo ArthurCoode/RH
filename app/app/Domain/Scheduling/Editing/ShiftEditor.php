@@ -147,8 +147,6 @@ final readonly class ShiftEditor
     }
 
     /**
-     * Células em que soltar o turno de fromEmployee/fromWeekday quebraria regra obrigatória.
-     *
      * @return list<string> "pessoa-dia"
      */
     public function riskyTargets(WeekContext $context, int $fromEmployeeId, int $fromWeekday): array
@@ -179,8 +177,6 @@ final readonly class ShiftEditor
     }
 
     /**
-     * Turno novo com o intervalo das regras, para um horário digitado.
-     *
      * @return array{start: int, end: int, break: int, source: string, pinned: bool}
      */
     public function manualShift(WeekContext $context, int $start, int $end): array
@@ -203,8 +199,6 @@ final readonly class ShiftEditor
     }
 
     /**
-     * Traduz a mudança em "pessoa-dia → turno novo".
-     *
      * @return array{0: array<string, array{start: int, end: int, break: int, source: string, pinned: bool}|null>, 1: int|null}
      *
      * @throws ScheduleActionRefused
@@ -261,7 +255,6 @@ final readonly class ShiftEditor
         if ($from !== null && $from !== $target) {
             $changes[$from] = null;
 
-            // O destino já tinha turno: os dois trocam de lugar.
             if (isset($context->shifts[$target])) {
                 $displaced = $context->shifts[$target];
                 $changes[$from] = ['source' => ShiftSource::Manual->value, 'pinned' => true] + $displaced;

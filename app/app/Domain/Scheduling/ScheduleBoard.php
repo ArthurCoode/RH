@@ -21,16 +21,6 @@ use App\Domain\Scheduling\Solver\ConstraintLabels;
 use App\Support\BrazilianFormat;
 use Carbon\CarbonImmutable;
 
-/**
- * Monta a grade da tela (pessoas × dias) a partir de:
- * - a solução parcial do run em andamento (a grade se montando ao vivo), ou
- * - os turnos gravados da escala, quando nada está rodando.
- *
- * Com os turnos gravados, as pendências vêm do validador em PHP (ScheduleValidator),
- * com nome e motivo; durante a geração, vêm do serviço de escalas.
- *
- * Fica fora do componente Livewire para ser testada sem tela.
- */
 final class ScheduleBoard
 {
     /**
@@ -51,8 +41,6 @@ final class ScheduleBoard
     ) {}
 
     /**
-     * @param  ScheduleRun|null  $latestRun  run mais recente (pode estar montando)
-     * @param  ScheduleRun|null  $lastDoneRun  último run concluído (buracos e regras da escala gravada)
      * @param  list<int>  $openWeekdays
      */
     public static function for(CarbonImmutable $weekStart, int $unitId, ?Schedule $schedule, ?ScheduleRun $latestRun, ?ScheduleRun $lastDoneRun, array $openWeekdays, RuleSet $ruleSet): self
@@ -124,8 +112,6 @@ final class ScheduleBoard
     }
 
     /**
-     * Uma linha por pessoa ativa da unidade (e por quem tem turno, mesmo se desativado depois).
-     *
      * @return list<array{id: int, name: string, role: string|null, cells: array<int, array{time: string, detail: string, key: string, alert: bool, pinned: bool, label: string}|null>, week: string, overtime: string|null, daysOff: int, weekAlert: bool}>
      */
     public function rows(): array
@@ -208,9 +194,6 @@ final class ScheduleBoard
     }
 
     /**
-     * Com a escala gravada: uma frase por regra quebrada, com nome e motivo.
-     * Durante a geração: a contagem por regra que o serviço mandou.
-     *
      * @return list<string>
      */
     public function violationMessages(): array
@@ -243,10 +226,6 @@ final class ScheduleBoard
     }
 
     /**
-     * Painel de conferência (F4-E5): três blocos, cada item com o alvo que ele destaca na
-     * grade ("cell-pessoa-dia", "row-pessoa" ou "day-dia"). Durante a geração, os itens
-     * vêm do serviço e não têm alvo.
-     *
      * @return array{violations: list<array{message: string, target: string|null}>, gaps: list<array{message: string, target: string|null}>, warnings: list<array{message: string, target: string|null}>}
      */
     public function panel(): array
